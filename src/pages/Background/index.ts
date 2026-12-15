@@ -253,7 +253,14 @@ const writeToActiveInput = async (
   frameId: number | undefined
 ): Promise<void> => {
   try {
-    await sendMessageToTab(MessageType.ActiveInputElementWrite, data, tab);
+    // Target the right-clicked frame only: a listener in another frame (e.g. the
+    // top frame) would otherwise accept the message without writing anything.
+    await sendMessageToTab(
+      MessageType.ActiveInputElementWrite,
+      data,
+      tab,
+      frameId
+    );
     return;
   } catch (e) {
     console.debug('Content script unreachable, injecting via activeTab', e);
