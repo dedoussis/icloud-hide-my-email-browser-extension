@@ -28,6 +28,8 @@
     "declarativeNetRequest",
     "storage",
     "tabs",
+    "activeTab",
+    "scripting",
     "contextMenus",
     "webRequest",
     "notifications"

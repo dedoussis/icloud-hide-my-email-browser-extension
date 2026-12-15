@@ -227,16 +227,61 @@ browser.storage.onChanged.addListener((changes, namespace) => {
     .catch(console.debug);
 });
 
+// Writes text into the focused input of the frame the user right-clicked in.
+// Runs in the page via scripting.executeScript, so it must be self-contained.
+const writeToActiveInputElement = (text: string, copyToClipboard: boolean) => {
+  const { activeElement } = document;
+  if (!activeElement || !(activeElement instanceof HTMLInputElement)) {
+    return;
+  }
+  activeElement.value = text;
+  activeElement.dispatchEvent(new Event('input', { bubbles: true }));
+  activeElement.dispatchEvent(new Event('change', { bubbles: true }));
+  if (copyToClipboard) {
+    navigator.clipboard.writeText(text).catch(console.debug);
+  }
+};
+
+// The content script only runs on sites the extension has host access to. In Firefox,
+// MV3 host permissions for all sites can be withheld by the user, in which case the
+// content script is absent and messaging it fails. Clicking the context menu item grants
+// the activeTab permission for the current tab, so we fall back to injecting the write
+// directly into the frame that was right-clicked.
+const writeToActiveInput = async (
+  data: ActiveInputElementWriteData,
+  tab: browser.Tabs.Tab | undefined,
+  frameId: number | undefined
+): Promise<void> => {
+  try {
+    await sendMessageToTab(MessageType.ActiveInputElementWrite, data, tab);
+    return;
+  } catch (e) {
+    console.debug('Content script unreachable, injecting via activeTab', e);
+  }
+
+  if (tab?.id === undefined) {
+    return;
+  }
+
+  await browser.scripting
+    .executeScript({
+      target: { tabId: tab.id, frameIds: [frameId ?? 0] },
+      func: writeToActiveInputElement,
+      args: [data.text, data.copyToClipboard],
+    })
+    .catch(console.debug);
+};
+
 // Upon clicking on the context menu item, we generate an email, reserve it, and emit it back to the content script
 browser.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId !== CONTEXT_MENU_ITEM_ID) {
     return;
   }
 
-  sendMessageToTab(
-    MessageType.ActiveInputElementWrite,
-    { text: LOADING_COPY } as ActiveInputElementWriteData,
-    tab
+  writeToActiveInput(
+    { text: LOADING_COPY, copyToClipboard: false },
+    tab,
+    info.frameId
   );
 
   const serializedUrl = info.pageUrl || tab?.url;
@@ -246,13 +291,13 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
   const isClientAuthenticated = await client.isAuthenticated();
 
   if (!isClientAuthenticated) {
-    sendMessageToTab(
-      MessageType.ActiveInputElementWrite,
+    writeToActiveInput(
       {
         text: SIGNED_OUT_CTA_COPY,
         copyToClipboard: false,
-      } as ActiveInputElementWriteData,
-      tab
+      },
+      tab,
+      info.frameId
     );
     performDeauthSideEffects();
     return;
@@ -262,19 +307,19 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
     const pms = new PremiumMailSettings(client);
     const hme = await pms.generateHme();
     await pms.reserveHme(hme, hostname);
-    await sendMessageToTab(
-      MessageType.ActiveInputElementWrite,
-      { text: hme, copyToClipboard: true } as ActiveInputElementWriteData,
-      tab
+    await writeToActiveInput(
+      { text: hme, copyToClipboard: true },
+      tab,
+      info.frameId
     );
   } catch (e) {
-    sendMessageToTab(
-      MessageType.ActiveInputElementWrite,
+    writeToActiveInput(
       {
         text: e.toString(),
         copyToClipboard: false,
-      } as ActiveInputElementWriteData,
-      tab
+      },
+      tab,
+      info.frameId
     );
   }
 });
