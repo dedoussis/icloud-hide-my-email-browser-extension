@@ -4,35 +4,33 @@ Playwright runs the unpacked extension in Chrome with a fresh profile and mock i
 
 ## Setup
 
-Use Node 18 (`.nvmrc`) and Google Chrome Stable. Set `CHROME_PATH` to use a different Chrome executable.
+Use Node 18 (`.nvmrc`), npm, Bash, Git, tar and Google Chrome Stable. Set `CHROME_PATH` for a custom Chrome executable. On Windows, use WSL with Linux Chrome and run all commands inside WSL.
 
-On Linux, install `xvfb` and `xdotool` to test the native context menu. On other platforms the tests simulate the menu selection.
+On Linux, install `xvfb` and `xdotool` for native context menus. Other platforms simulate menu selection.
 
-## Running tests
+## First run
 
-Stop the dev server first. Its reload client can interfere with the tests. From the repo root, run `npm ci` once, then rebuild and test after each change.
-
-```sh
-npm run build && npm test
-
-# Optional
-npm test -- background.spec.ts contentScript.spec.ts
-npm test -- -g autofill         # Filter by test name
-npm test -- --ignore-snapshots  # Skip screenshots
-npm run typecheck
-npx playwright show-report tests/playwright-report
-```
-
-## Visual baseline
-
-`npm test` checks 26 screenshots against 1.2.9. If fonts or Chrome versions differ, compare both builds on your machine as CI does. This leaves the committed screenshots untouched.
+Stop the dev server. From the repository root, run the same comparison as CI. You need npm registry access and Git history containing `c63890f`.
 
 ```sh
+npm ci
+npm run build
 npm run build:baseline
 npm run compare
 ```
 
-You need Git history containing `c63890f` and npm registry access. To check 1.2.9 against the committed images, run `npm run test:baseline`.
+`compare` renders 26 reference screenshots from 1.2.9 in `tests/.baseline/screenshots/`, then tests your build against them. Rerun it when Chrome, fonts or screenshot tests change.
+
+## Iterating
+
+```sh
+npm run build && npm test       # Reuse local references
+npm test -- background.spec.ts contentScript.spec.ts
+npm test -- -g autofill
+npm test -- --ignore-snapshots  # No baseline needed
+npm run typecheck
+npx playwright show-report tests/playwright-report
+```
 
 ## Known bugs
 

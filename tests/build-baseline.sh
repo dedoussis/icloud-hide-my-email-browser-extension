@@ -9,13 +9,8 @@ trap 'rm -rf "$work"' EXIT
 mkdir "$work/source"
 git -C .. archive "$revision" | tar -x -C "$work/source"
 
-# Node Sass 8 needs Node 18. Keep it separate from the test runner.
-if [[ $(uname -sm) == 'Linux x86_64' ]]; then
-  npm install --prefix "$work/tools" --no-save --no-audit --no-fund node-linux-x64@18.20.8 npm@9.9.4
-  export PATH="$work/tools/node_modules/.bin:$PATH"
-  export npm_config_nodedir="$work/tools/node_modules/node-linux-x64"
-elif [[ $(node -p 'process.versions.node.split(".")[0]') != 18 ]]; then
-  echo 'Run this build under Node 18 on this platform.' >&2
+if [[ $(node -p 'process.versions.node.split(".")[0]') != 18 ]]; then
+  echo 'Use Node 18 as specified in .nvmrc.' >&2
   exit 1
 fi
 (

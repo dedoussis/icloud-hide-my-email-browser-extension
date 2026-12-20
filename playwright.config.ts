@@ -26,7 +26,7 @@ export default defineConfig({
   use: { trace: live ? 'off' : 'retain-on-failure' },
   snapshotPathTemplate: process.env.HME_REFERENCE_DIR
     ? '{testDir}/.baseline/' + process.env.HME_REFERENCE_DIR + '/{arg}{ext}'
-    : '{testDir}/snapshots/{arg}{ext}',
+    : '{testDir}/.baseline/screenshots/{arg}{ext}',
   updateSnapshots: 'none',
   expect: { toHaveScreenshot: { threshold: 0, maxDiffPixels: 8 } },
   reporter: live

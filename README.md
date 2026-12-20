@@ -67,6 +67,8 @@ WORKDIR /opt/extension
 ENTRYPOINT ["sh"]
 ```
 
+This image builds the extension. Run the [Chrome tests](tests/README.md) on a system with Google Chrome Stable.
+
 ### Development workflow
 
 The table below outlines the sequence of steps that need to be followed in order to ship a change in the extension. The execution of some of these steps varies per browser engine.
@@ -81,7 +83,7 @@ Note: the following console commands are to be executed from the root directory 
 | 2 | Spin up the DevServer. The server generates the `build` dir. | `npm run start` | `npm run start:firefox` |
 | 3 | Load the unpacked extension on the browser |  The `build` dir can be loaded as an unpacked extension through the browser's UI. See the relevant [Google Chrome guide](https://developer.chrome.com/docs/extensions/mv3/getstarted/development-basics/#load-unpacked). | `web-ext -s build run` |
 | 4 | Develop against the local browser instance on which the `build` dir is loaded | N/A | N/A |
-| 5 | Stop the dev server and run the [Chrome regression tests](tests/README.md). Continue once they pass. | `npm run build && npm test` | `npm run build && npm test` (Chrome only) |
+| 5 | Stop the dev server. Complete the [first run](tests/README.md#first-run) once, then run the Chrome tests after each change. | `npm run build && npm test` | `npm run build && npm test` (Chrome only) |
 | 6 | Prepare the production build | Reuse the tested `build/` from step 5 | `npm run build:firefox` |
 | 7 | Compress productionised artefact | `zip build.zip ./build/*` | `web-ext -s build build` |
 | 8 | Publish | [Chrome webstore dev console](https://chrome.google.com/webstore/devconsole/) | [Mozilla Add-on developer hub](https://addons.mozilla.org/en-US/developers/addon/icloud-hide-my-email/versions/submit/) |
