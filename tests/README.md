@@ -8,20 +8,19 @@ Use Node 18 (`.nvmrc`) and Google Chrome Stable. Run these commands from the rep
 
 ```sh
 npm ci
-npm ci --prefix tests
 npm run build
-npm --prefix tests test
+npm test
 ```
 
-The tests have their own lockfile so updating Playwright or its TypeScript dependencies leaves the extension build unchanged. Rebuild after editing the extension. The dev server injects a reload client that can interfere with tests.
+Rebuild after editing the extension. The dev server injects a reload client that can interfere with tests.
 
 On Linux, install `xvfb` and `xdotool` for native context-menu tests. Other platforms dispatch the menu event to the worker and can't check whether Chrome displays the menu.
 
 In Codex Cloud, run these once before testing. Managed Chromium blocks unpacked extensions.
 
 ```sh
-npm --prefix tests run install:chrome
-npm --prefix tests run install:menu
+npm run install:chrome
+npm run install:menu
 ```
 
 These install Chrome and the menu tools under `tests/`. Set `CHROME_PATH` to use another Chrome executable.
@@ -29,11 +28,11 @@ These install Chrome and the menu tools under `tests/`. Set `CHROME_PATH` to use
 ## Running tests
 
 ```sh
-npm --prefix tests test -- state.spec.ts       # Worker and content-script state
-npm --prefix tests test -- -g autofill         # Filter by test name
-npm --prefix tests test -- --ignore-snapshots  # Skip screenshots
-npm --prefix tests run typecheck
-(cd tests && npx playwright show-report)
+npm test -- state.spec.ts       # Worker and content-script state
+npm test -- -g autofill         # Filter by test name
+npm test -- --ignore-snapshots  # Skip screenshots
+npm run typecheck
+npx playwright show-report tests/playwright-report
 ```
 
 ## Visual baseline
@@ -41,11 +40,11 @@ npm --prefix tests run typecheck
 The default run compares `build/` with 26 screenshots from 1.2.9. If fonts or Chrome versions differ, run the same comparison as GitHub Actions. This renders temporary screenshots from the historical build on your machine and leaves the checked-in images alone.
 
 ```sh
-npm --prefix tests run build:baseline
-npm --prefix tests run compare
+npm run build:baseline
+npm run compare
 ```
 
-You need Git history containing `c63890f` and npm registry access. To check 1.2.9 against the committed images, run `npm --prefix tests run test:baseline`.
+You need Git history containing `c63890f` and npm registry access. To check 1.2.9 against the committed images, run `npm run test:baseline`.
 
 ## Known failures
 
@@ -62,9 +61,9 @@ Playwright counts eight expected failures as passes. Remove the relevant `test.f
 These commands contact Apple and won't run in CI. Choose one on a trusted desktop with a reviewed build and an iCloud+ account. In Codex Cloud the managed proxy can inspect login traffic.
 
 ```sh
-npm --prefix tests run test:live            # Check the forwarding address
-npm --prefix tests run test:live:suggest    # Generate one suggestion without saving
-npm --prefix tests run test:live:lifecycle  # Reserve, deactivate and permanently delete one alias
+npm run test:live            # Check the forwarding address
+npm run test:live:suggest    # Generate one suggestion without saving
+npm run test:live:lifecycle  # Reserve, deactivate and permanently delete one alias
 ```
 
 Sign in and complete two-factor authentication within five minutes. Once iCloud loads, close only the iCloud tab. Leave the blank tab open. The test installs the extension and runs once, without retries or traces.

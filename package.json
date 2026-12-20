@@ -17,7 +17,17 @@
     "start:firefox": "FIREFOX=true node utils/webserver.js",
     "lint": "eslint .",
     "prettier": "prettier --write '**/*.{js,jsx,ts,tsx,json,css,scss,md,eslintrc}'",
-    "prettier:check": "prettier --check '**/*.{js,jsx,ts,tsx,json,css,scss,md,eslintrc}'"
+    "prettier:check": "prettier --check '**/*.{js,jsx,ts,tsx,json,css,scss,md,eslintrc}'",
+    "test": "playwright test",
+    "build:baseline": "bash tests/build-baseline.sh",
+    "test:baseline": "EXTENSION_DIR=.baseline/build playwright test",
+    "typecheck": "tsc --noEmit --strict --target es2022 --module commonjs --skipLibCheck playwright.config.ts tests/*.ts",
+    "install:chrome": "bash tests/install-chrome.sh",
+    "install:menu": "bash tests/install-menu.sh",
+    "compare": "bash tests/compare.sh",
+    "test:live": "HME_LIVE=read playwright test",
+    "test:live:suggest": "HME_LIVE=suggest playwright test",
+    "test:live:lifecycle": "HME_LIVE=lifecycle playwright test"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^6.6.0",
@@ -34,6 +44,7 @@
     "webextension-polyfill": "^0.12.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.56.1",
     "@types/chrome": "^0.0.243",
     "@types/lodash.isequal": "^4.5.6",
     "@types/lodash.startcase": "^4.4.7",

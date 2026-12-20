@@ -17,16 +17,22 @@ if (
 }
 if (live) process.env.PLAYWRIGHT_NO_COPY_PROMPT = '1';
 export default defineConfig({
+  testDir: 'tests',
   preserveOutput: live ? 'never' : 'failures-only',
   testMatch: live ? 'icloud.spec.ts' : '*.spec.ts',
   workers: live ? 1 : 2,
   retries: 0,
-  outputDir: live ? 'test-results/live' : 'test-results',
+  outputDir: live ? 'tests/test-results/live' : 'tests/test-results',
   use: { trace: live ? 'off' : 'retain-on-failure' },
   snapshotPathTemplate: process.env.HME_REFERENCE_DIR
     ? '{testDir}/.baseline/' + process.env.HME_REFERENCE_DIR + '/{arg}{ext}'
     : '{testDir}/snapshots/{arg}{ext}',
   updateSnapshots: 'none',
   expect: { toHaveScreenshot: { threshold: 0, maxDiffPixels: 8 } },
-  reporter: live ? [['line']] : [['list'], ['html', { open: 'never' }]],
+  reporter: live
+    ? [['line']]
+    : [
+        ['list'],
+        ['html', { open: 'never', outputFolder: 'tests/playwright-report' }],
+      ],
 });

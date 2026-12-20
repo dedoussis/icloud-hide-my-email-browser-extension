@@ -9,21 +9,6 @@ on:
       - main
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm ci --prefix tests
-      - name: Prettier formatting
-        run: npm run prettier:check
-      - name: Linting
-        run: npm run lint
-
   chrome:
     name: Chrome regression tests
     runs-on: ubuntu-latest
@@ -39,24 +24,19 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            tests/package-lock.json
-      - name: Install dependencies
-        run: |
-          npm ci
-          npm ci --prefix tests
+      - run: npm ci
+      - run: npm run prettier:check
+      - run: npm run lint
+      - run: npm run typecheck
       - name: Install native Chrome menu test dependencies
         run: sudo apt-get update && sudo apt-get install -y xvfb xdotool
-      - name: Check test types
-        run: npm --prefix tests run typecheck
       - name: Build Chrome extension and 1.2.9 reference
         run: |
           google-chrome --version
           npm run build
-          npm --prefix tests run build:baseline
+          npm run build:baseline
       - name: Compare against 1.2.9 with mock iCloud only
-        run: npm --prefix tests run compare
+        run: npm run compare
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
