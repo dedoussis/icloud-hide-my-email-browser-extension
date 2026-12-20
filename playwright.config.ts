@@ -32,7 +32,7 @@ export default defineConfig({
   reporter: live
     ? [['line']]
     : [
-        ['list'],
+        [process.env.GITHUB_ACTIONS ? 'github' : 'list'],
         ['html', { open: 'never', outputFolder: 'tests/playwright-report' }],
       ],
 });
