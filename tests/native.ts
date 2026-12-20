@@ -48,24 +48,30 @@ export async function initializeExtension(
   const findGuide = () =>
     context.pages().find((page) => page.url() === origin + 'userguide.html');
   await expect.poll(() => findGuide()?.url()).toBe(origin + 'userguide.html');
-  await findGuide()?.close();
+  // Separate install listeners open the guide and initialize the session.
   // A signed-out installation writes popupState and removes clientState.
   await expect
-    .poll(() =>
-      worker.evaluate(
-        async ({ startSignedOut, setupUrl }) => {
-          const state = await chrome.storage.local.get([
-            'popupState',
-            'clientState',
-          ]);
-          if (startSignedOut)
-            return state.popupState !== undefined && !state.clientState;
-          return state.clientState?.setupUrl === setupUrl;
-        },
-        { startSignedOut, setupUrl }
-      )
+    .poll(
+      () =>
+        worker.evaluate(
+          async ({ startSignedOut, setupUrl }) => {
+            const state = await chrome.storage.local.get([
+              'popupState',
+              'clientState',
+            ]);
+            if (startSignedOut)
+              return state.popupState !== undefined && !state.clientState;
+            return state.clientState?.setupUrl === setupUrl;
+          },
+          { startSignedOut, setupUrl }
+        ),
+      {
+        timeout: 15000,
+        message: 'Waiting for the extension to persist its initial session',
+      }
     )
     .toBe(true);
+  await findGuide()?.close();
   return worker.evaluate(() => {
     const popup = chrome.runtime.getManifest().action?.default_popup;
     if (!popup) throw new Error('Extension manifest has no popup');
