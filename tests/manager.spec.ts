@@ -24,7 +24,10 @@ test('deactivate and reactivate the selected alias across popup sessions', async
   await expect(popup.getByTitle('Delete')).toHaveCount(0);
   await popup.getByTitle('Deactivate').click();
   await expect(popup.getByTitle('Reactivate')).toBeEnabled();
-  await expect.soft(popup.locator('body')).toHaveScreenshot('deactivated.png');
+  // Chrome 159 on Linux varied by nine pixels between two 1.2.9 renders.
+  await expect.soft(popup.locator('body')).toHaveScreenshot('deactivated.png', {
+    maxDiffPixels: 9,
+  });
   await popup.close();
   const reopened = await extension.openPopup();
   await reopened.getByRole('button', { name: 'Bookshop' }).click();
