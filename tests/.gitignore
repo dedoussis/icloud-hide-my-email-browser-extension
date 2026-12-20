@@ -1,0 +1,7 @@
+.baseline/
+test-results/
+playwright-report/
+node_modules/
+.chrome/
+.chrome-install-*/
+.menu/

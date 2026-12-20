@@ -51,6 +51,8 @@ You can enable/disable any of the autofilling mechanisms through the Options pag
 
 This extension is entirely written in TypeScript. The UI pages of the extension (e.g. Pop-Up and Options) are implemented as React apps and styled with TailwindCSS.
 
+The [Chrome regression suite](tests/README.md) checks the unpacked extension against 1.2.9 with mock iCloud responses. [Live iCloud checks](tests/README.md#live-icloud-checks) require an interactive sign-in outside CI. Only the explicit lifecycle command creates and deletes a temporary alias.
+
 ### Environment
 
 Development was carried out in the following environment:
