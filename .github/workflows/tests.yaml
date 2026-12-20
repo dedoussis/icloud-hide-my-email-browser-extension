@@ -18,6 +18,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm ci --prefix tests
       - name: Prettier formatting
         run: npm run prettier:check
       - name: Linting
