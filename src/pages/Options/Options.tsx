@@ -61,9 +61,7 @@ const SelectFwdToForm = () => {
       }
     };
 
-    if (!isClientStateLoading) {
-      fetchHmeList();
-    }
+    !isClientStateLoading && fetchHmeList();
   }, [setClientState, clientState?.setupUrl, isClientStateLoading]);
 
   const onSelectedFwdToSubmit = async (

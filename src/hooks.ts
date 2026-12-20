@@ -24,11 +24,10 @@ export function useBrowserStorageState<K extends keyof Store>(
       setIsLoading(true);
       const value = await getBrowserStorageValue(key);
 
-      if (value !== undefined) {
+      value !== undefined &&
         setState((prevState) =>
           isEqual(prevState, value) ? prevState : value
         );
-      }
     }
 
     getBrowserStorageState()
