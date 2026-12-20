@@ -1,6 +1,5 @@
 import { expect, type BrowserContext, type Page } from '@playwright/test';
-import { test as base } from './browser';
-import { initializeExtension } from './native';
+import { test as base, initializeExtension } from './browser';
 import { MockAccount, setupUrl } from './mock';
 
 const registration = `<!doctype html>

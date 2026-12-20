@@ -18,7 +18,7 @@ Stop the dev server first. Its reload client can interfere with the tests. From 
 npm run build && npm test
 
 # Optional
-npm test -- state.spec.ts       # Worker and content-script state
+npm test -- background.spec.ts contentScript.spec.ts
 npm test -- -g autofill         # Filter by test name
 npm test -- --ignore-snapshots  # Skip screenshots
 npm run typecheck
@@ -36,9 +36,9 @@ npm run compare
 
 You need Git history containing `c63890f` and npm registry access. To check 1.2.9 against the committed images, run `npm run test:baseline`.
 
-## Known failures
+## Known bugs
 
-Playwright counts eight expected failures as passes. Remove the relevant `test.fail` marker when you fix the bug.
+Eight tests named `known bug:` check the current behavior directly. Run `npm test -- -g "known bug:"` to see them.
 
 - A failed web logout clears the session.
 - Switching tabs redirects the generation or reservation response to the wrong tab.

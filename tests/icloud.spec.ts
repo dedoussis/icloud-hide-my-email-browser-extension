@@ -5,9 +5,8 @@ import {
   type Page,
 } from '@playwright/test';
 import { AliasLifecycle } from './aliasLifecycle';
-import { test } from './browser';
+import { test, initializeExtension } from './browser';
 import { MockAccount, setupUrl } from './mock';
-import { initializeExtension } from './native';
 
 const liveMode = process.env.HME_LIVE;
 test.use({ live: Boolean(liveMode) });

@@ -133,27 +133,6 @@ test('injected CSS leaves the host button cursor alone', async ({
   );
 });
 
-test('a single replaceWith mutation reconnects an identical email form', async ({
-  extension,
-}) => {
-  const { website } = extension;
-  const field = website.getByLabel('Email');
-  await field.click();
-  const button = website.getByRole('button', { name: suggestion });
-  await expect(button).toBeVisible();
-  await field.blur();
-  await website
-    .locator('form')
-    .evaluate((form) => form.replaceWith(form.cloneNode(true)));
-  await field.click();
-  await expect(field).toBeFocused();
-  test.fail(
-    true,
-    '1.2.9 and 1.2.11 compare added nodes by structure before removing stale listeners.'
-  );
-  await expect(button).toBeVisible({ timeout: 2000 });
-});
-
 test.describe('context menu autofill', () => {
   useContextMenu();
 

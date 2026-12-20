@@ -22,6 +22,7 @@ async function result(response: Response) {
 // target from a search result, row position or a label alone.
 export class AliasLifecycle {
   private pending?: { url: string; body: string };
+  private readonly sent = new Set<string>();
   private readonly label = 'HME test ' + randomUUID().slice(0, 12);
 
   consume(request: Request) {
@@ -32,6 +33,7 @@ export class AliasLifecycle {
       request.postData() !== this.pending.body
     )
       return false;
+    this.sent.add(request.url());
     this.pending = undefined;
     return true;
   }
@@ -40,16 +42,26 @@ export class AliasLifecycle {
     page: Page,
     url: string,
     body: Record<string, string>,
-    action: () => Promise<void>
+    click?: () => Promise<void>
   ) {
-    this.pending = { url, body: JSON.stringify(body) };
+    // A lost response does not mean the write failed. Never send it twice.
+    if (this.sent.has(url))
+      throw new Error(
+        'Unconfirmed iCloud write. Check the temporary label manually.'
+      );
+    const request = { url, body: JSON.stringify(body) };
+    this.pending = request;
     try {
       const [response] = await Promise.all([
         page.waitForResponse(
           (r) => r.url() === url && r.request().method() === 'POST',
           { timeout: 15000 }
         ),
-        action(),
+        click
+          ? click()
+          : page.evaluate(async ({ url, body }) => {
+              await fetch(url, { method: 'POST', body });
+            }, request),
       ]);
       return await result(response);
     } finally {
@@ -99,40 +111,27 @@ export class AliasLifecycle {
         'Cannot verify ownership of the reservation. Check the temporary label manually.'
       );
 
-    // Cleanup still runs if the confirmation or manager UI regresses. Use a
-    // direct extension fetch only when the UI has not sent that write.
-    let uiFailed = false;
+    const body = { anonymousId: id };
+    let deactivated = false;
+    let deleted = false;
     try {
       await page.getByRole('alert').waitFor();
       await page.getByText('Manage emails').click();
       await page.getByRole('button', { name: this.label, exact: true }).click();
-    } catch {
-      uiFailed = true;
+      await this.write(page, endpoint('deactivate'), body, () =>
+        page.getByTitle('Deactivate', { exact: true }).click()
+      );
+      deactivated = true;
+      await this.write(page, endpoint('delete'), body, () =>
+        page.getByTitle('Delete', { exact: true }).click()
+      );
+      deleted = true;
+    } finally {
+      // Finish missed UI actions in order. A failed deactivation stops deletion.
+      if (!deactivated) await this.write(page, endpoint('deactivate'), body);
+      if (!deleted) await this.write(page, endpoint('delete'), body);
+      await verifyRemoval(page, list.url(), id, address);
     }
-    const body = { anonymousId: id };
-    for (const name of ['deactivate', 'delete'] as const) {
-      const url = endpoint(name);
-      const title = name === 'deactivate' ? 'Deactivate' : 'Delete';
-      await this.write(page, url, body, async () => {
-        if (!uiFailed) {
-          try {
-            await page.getByTitle(title, { exact: true }).click();
-            return;
-          } catch {
-            uiFailed = true;
-          }
-        }
-        // A failed click may have already sent the request.
-        if (this.pending) {
-          await page.evaluate(async ({ url, body }) => {
-            await fetch(url, { method: 'POST', body });
-          }, this.pending);
-        }
-      });
-    }
-
-    await verifyRemoval(page, list.url(), id, address);
-    expect(uiFailed, 'Cleanup completed but the popup flow failed').toBe(false);
   }
 }
 
