@@ -1,33 +1,23 @@
 # Chrome regression tests
 
-Playwright loads the unpacked extension in a fresh Chrome profile for each test. The default suite mocks iCloud, including the three [live checks](#live-icloud-checks).
+Playwright runs the unpacked extension in Chrome with a fresh profile and mock iCloud account for each test.
 
 ## Setup
 
-Use Node 18 (`.nvmrc`) and Google Chrome Stable. Run these commands from the repo root.
+Use Node 18 (`.nvmrc`) and Google Chrome Stable. Set `CHROME_PATH` to use a different Chrome executable.
 
-```sh
-npm ci
-npm run build
-npm test
-```
+On Linux, install `xvfb` and `xdotool` to test the native context menu. On other platforms the tests simulate the menu selection.
 
-Rebuild after editing the extension. The dev server injects a reload client that can interfere with tests.
-
-On Linux, install `xvfb` and `xdotool` for native context-menu tests. Other platforms dispatch the menu event to the worker and can't check whether Chrome displays the menu.
-
-In Codex Cloud, run these once before testing. Managed Chromium blocks unpacked extensions.
-
-```sh
-npm run install:chrome
-npm run install:menu
-```
-
-These install Chrome and the menu tools under `tests/`. Set `CHROME_PATH` to use another Chrome executable.
+For local installs without root access, use `npm run install:chrome` on Debian-based x86-64 Linux or `npm run install:menu` for the menu tools on Debian 13 x86-64.
 
 ## Running tests
 
+Stop the dev server first. Its reload client can interfere with the tests. From the repo root, run `npm ci` once, then rebuild and test after each change.
+
 ```sh
+npm run build && npm test
+
+# Optional
 npm test -- state.spec.ts       # Worker and content-script state
 npm test -- -g autofill         # Filter by test name
 npm test -- --ignore-snapshots  # Skip screenshots
@@ -37,7 +27,7 @@ npx playwright show-report tests/playwright-report
 
 ## Visual baseline
 
-The default run compares `build/` with 26 screenshots from 1.2.9. If fonts or Chrome versions differ, run the same comparison as GitHub Actions. This renders temporary screenshots from the historical build on your machine and leaves the checked-in images alone.
+`npm test` checks 26 screenshots against 1.2.9. If fonts or Chrome versions differ, compare both builds on your machine as CI does. This leaves the committed screenshots untouched.
 
 ```sh
 npm run build:baseline
@@ -58,7 +48,7 @@ Playwright counts eight expected failures as passes. Remove the relevant `test.f
 
 ## Live iCloud checks
 
-These commands contact Apple and won't run in CI. Choose one on a trusted desktop with a reviewed build and an iCloud+ account. In Codex Cloud the managed proxy can inspect login traffic.
+These commands contact Apple and won't run in CI. Use a trusted machine and network with an iCloud+ account. A managed proxy may inspect login traffic.
 
 ```sh
 npm run test:live            # Check the forwarding address
