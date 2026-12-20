@@ -4,13 +4,13 @@ Playwright runs the unpacked extension in Chrome with a fresh profile and mock i
 
 ## Setup
 
-Use Node 18 (`.nvmrc`), npm, Bash, Git, tar and Google Chrome Stable. Set `CHROME_PATH` for a custom Chrome executable. On Windows, use WSL with Linux Chrome and run all commands inside WSL.
+Use Node 18 (`.nvmrc`), npm, Bash, Git, tar and Docker with BuildKit. On Windows, use WSL. Docker must support Linux amd64 containers, including emulation on ARM.
 
-On Linux, install `xvfb` and `xdotool` for native context menus. Other platforms simulate menu selection.
+The [test image](Dockerfile) supplies Chrome Stable, fonts, Xvfb and xdotool. Playwright comes from the project lockfile. The offline suite runs without network access, including the native context menu tests.
 
 ## First run
 
-Stop the dev server. From the repository root, run the same comparison as CI. You need npm registry access and Git history containing `c63890f`.
+Stop the dev server. From the repository root, run the same comparison as CI. Building both extensions and the image requires internet access and Git history containing `c63890f`.
 
 ```sh
 npm ci
@@ -19,7 +19,7 @@ npm run build:baseline
 npm run compare
 ```
 
-`compare` renders 26 reference screenshots from 1.2.9 in `tests/.baseline/screenshots/`, then tests your build against them. Rerun it when Chrome, fonts or screenshot tests change.
+`compare` renders 26 reference screenshots from 1.2.9 in `tests/.baseline/screenshots/`, then tests your build against them. Rerun it when the image or screenshot tests change. To update Chrome, change the package URL and SHA-256 together in the Dockerfile.
 
 ## Iterating
 
@@ -44,7 +44,7 @@ Eight tests named `known bug:` check the current behavior directly. Run `npm tes
 
 ## Live iCloud checks
 
-These commands contact Apple and won't run in CI. Use a trusted machine and network with an iCloud+ account. A managed proxy may inspect login traffic.
+These commands run outside Docker with local Google Chrome Stable (`CHROME_PATH` overrides the executable). They contact Apple and won't run in CI. Use a trusted machine and network with an iCloud+ account. A managed proxy may inspect login traffic.
 
 ```sh
 npm run test:live            # Check the forwarding address

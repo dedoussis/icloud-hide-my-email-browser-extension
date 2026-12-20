@@ -67,7 +67,7 @@ WORKDIR /opt/extension
 ENTRYPOINT ["sh"]
 ```
 
-This image builds the extension. Run the [Chrome tests](tests/README.md) on a system with Google Chrome Stable.
+The [Chrome regression tests](tests/README.md) use a separate Docker image. Run them from the host with Docker running.
 
 ### Development workflow
 

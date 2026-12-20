@@ -29,61 +29,28 @@ async function withDisplay(use: (display: string) => Promise<void>) {
 export async function selectMenu(field: Locator, display?: string) {
   const page = field.page();
   await page.bringToFront();
-  if (display) {
-    const xdo = (...args: string[]) =>
-      execFileSync('xdotool', args, {
-        env: { ...process.env, DISPLAY: display },
-        encoding: 'utf8',
-        timeout: 3000,
-      });
-    // The menu appears as a new, untitled native window outside the page DOM.
-    const windows = () =>
-      xdo('search', '--onlyvisible', '--name', '^$').trim().split('\n');
-    const before = new Set(windows());
-    await field.click({ button: 'right' });
-    await expect.poll(() => windows().some((id) => !before.has(id))).toBe(true);
-    // The unique G mnemonic immediately activates Generate and reserve.
-    xdo('key', 'g');
-    return;
-  }
-
-  // Non-Linux hosts lack Xvfb. Dispatch the Chrome event to the real
-  // extension listener after right-clicking the field in headless Chrome.
+  if (!display) throw new Error('Native menu tests require Xvfb');
+  const xdo = (...args: string[]) =>
+    execFileSync('xdotool', args, {
+      env: { ...process.env, DISPLAY: display },
+      encoding: 'utf8',
+      timeout: 3000,
+    });
+  // The menu appears as a new, untitled native window outside the page DOM.
+  const windows = () =>
+    xdo('search', '--onlyvisible', '--name', '^$').trim().split('\n');
+  const before = new Set(windows());
   await field.click({ button: 'right' });
-  await page
-    .context()
-    .serviceWorkers()[0]
-    .evaluate(async (pageUrl) => {
-      const [tab] = await chrome.tabs.query({
-        active: true,
-        currentWindow: true,
-      });
-      if (!tab || tab.url !== pageUrl)
-        throw new Error('Expected the registration tab');
-      const event = chrome.contextMenus
-        .onClicked as typeof chrome.contextMenus.onClicked & {
-        dispatch(
-          info: chrome.contextMenus.OnClickData,
-          tab: chrome.tabs.Tab
-        ): void;
-      };
-      event.dispatch(
-        {
-          menuItemId: chrome.runtime.id + '/hme_generation_and_reservation',
-          editable: true,
-          pageUrl,
-        },
-        tab
-      );
-    }, page.url());
+  await expect.poll(() => windows().some((id) => !before.has(id))).toBe(true);
+  // The unique G mnemonic immediately activates Generate and reserve.
+  xdo('key', 'g');
 }
 
 export function useContextMenu() {
   test.use({
     menuDisplay: async ({ browserName }, use) => {
       expect(browserName).toBe('chromium');
-      if (process.platform === 'linux') await withDisplay(use);
-      else await use(undefined);
+      await withDisplay(use);
     },
   });
 }
