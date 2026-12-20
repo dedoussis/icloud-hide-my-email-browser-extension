@@ -22,8 +22,6 @@
     "build:baseline": "bash tests/build-baseline.sh",
     "test:baseline": "EXTENSION_DIR=.baseline/build playwright test",
     "typecheck": "tsc --noEmit --strict --target es2022 --module commonjs --skipLibCheck playwright.config.ts tests/*.ts",
-    "install:chrome": "bash tests/install-chrome.sh",
-    "install:menu": "bash tests/install-menu.sh",
     "compare": "bash tests/compare.sh",
     "test:live": "HME_LIVE=read playwright test",
     "test:live:suggest": "HME_LIVE=suggest playwright test",

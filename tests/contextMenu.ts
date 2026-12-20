@@ -1,21 +1,13 @@
 import { test, type Extension } from './extension';
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { once } from 'node:events';
 import { expect, type Locator } from '@playwright/test';
-
-const tools = resolve(__dirname, '.menu');
-function binary(name: string) {
-  const local = resolve(tools, 'bin', name);
-  return existsSync(local) ? local : name;
-}
 
 // Each browser gets its own X server. Native keystrokes must never go to
 // another worker or to the developer's desktop.
 async function withDisplay(use: (display: string) => Promise<void>) {
   const server = spawn(
-    binary('Xvfb'),
+    'Xvfb',
     ['-displayfd', '1', '-screen', '0', '1280x1024x24', '-nolisten', 'tcp'],
     { stdio: ['ignore', 'pipe', 'inherit'] }
   );
@@ -39,14 +31,8 @@ export async function selectMenu(field: Locator, display?: string) {
   await page.bringToFront();
   if (display) {
     const xdo = (...args: string[]) =>
-      execFileSync(binary('xdotool'), args, {
-        env: {
-          ...process.env,
-          DISPLAY: display,
-          LD_LIBRARY_PATH: [resolve(tools, 'lib'), process.env.LD_LIBRARY_PATH]
-            .filter(Boolean)
-            .join(':'),
-        },
+      execFileSync('xdotool', args, {
+        env: { ...process.env, DISPLAY: display },
         encoding: 'utf8',
         timeout: 3000,
       });

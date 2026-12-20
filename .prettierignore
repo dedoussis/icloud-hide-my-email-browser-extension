@@ -4,5 +4,3 @@ node_modules
 tests/.baseline
 tests/test-results
 tests/playwright-report
-tests/.chrome
-tests/.chrome-install-*

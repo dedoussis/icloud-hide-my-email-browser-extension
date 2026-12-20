@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { cp, readFile, writeFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { expect, test as base, type BrowserContext } from '@playwright/test';
@@ -9,10 +8,7 @@ const extensionDir = resolve(
   process.env.EXTENSION_DIR || '../build'
 );
 
-const localChrome = resolve(__dirname, '.chrome/chrome');
-const executablePath =
-  process.env.CHROME_PATH ||
-  (existsSync(localChrome) ? localChrome : undefined);
+const executablePath = process.env.CHROME_PATH;
 
 export const test = base.extend<{
   live: boolean;

@@ -8,8 +8,6 @@ Use Node 18 (`.nvmrc`) and Google Chrome Stable. Set `CHROME_PATH` to use a diff
 
 On Linux, install `xvfb` and `xdotool` to test the native context menu. On other platforms the tests simulate the menu selection.
 
-For local installs without root access, use `npm run install:chrome` on Debian-based x86-64 Linux or `npm run install:menu` for the menu tools on Debian 13 x86-64.
-
 ## Running tests
 
 Stop the dev server first. Its reload client can interfere with the tests. From the repo root, run `npm ci` once, then rebuild and test after each change.
