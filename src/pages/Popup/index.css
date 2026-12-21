@@ -1,1 +1,6 @@
 @import 'tailwindcss' source('../../');
+
+html,
+body {
+  width: 420px;
+}
