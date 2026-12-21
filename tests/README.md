@@ -4,7 +4,7 @@ Playwright runs the unpacked extension in Chrome with a fresh profile and mock i
 
 ## Setup
 
-Stop the dev server. With Node 18, run `npm ci` once and `npm run build` after each change.
+Run all commands from the repository root. Stop the dev server. With Node 18, run `npm ci` once and `npm run build` after each change.
 
 [Run in Docker](../README.md#dev-environment) to match CI's Chrome, fonts and native context menus. Append filters to the Docker command or replace its final `npm test` with `npm run test:update`. The image requires Linux amd64 or emulation on ARM.
 
@@ -23,7 +23,7 @@ npx playwright show-report tests/playwright-report
 
 ## Visual changes
 
-`npm test` compares the current build against [committed screenshots](snapshots/) originally captured from 1.2.9 (`c63890f`). Missing or changed screenshots fail the test.
+`npm test` compares the current build against [committed screenshots](snapshots/) originally captured from 1.2.9 (`c63890f`). A test fails if a reference is missing or more than 8 pixels differ. The limit for `deactivated.png` is 9 pixels.
 
 After an intentional UI change, rebuild and run `npm run test:update` in Docker to update the references. Limit updates to a spec with `npm run test:update -- manager.spec.ts`. Review the PNG changes and commit them with the UI change.
 
