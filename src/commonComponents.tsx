@@ -69,7 +69,7 @@ export const TitledComponent = (props: {
         <h1 className="text-3xl font-bold text-gray-900">{props.title}</h1>
         <h2 className="font-medium text-gray-400">{props.subtitle}</h2>
       </div>
-      <hr />
+      <hr className="border-gray-200" />
       {props.children}
     </div>
   );

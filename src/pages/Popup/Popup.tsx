@@ -83,7 +83,7 @@ const SignInInstructions = () => {
           </p>
         </div>
         <div
-          className="flex p-3 text-sm border text-gray-600 rounded-lg bg-gray-50"
+          className="flex p-3 text-sm border border-gray-200 text-gray-600 rounded-lg bg-gray-50"
           role="alert"
         >
           <FontAwesomeIcon icon={faInfoCircle} className="mr-2 mt-1" />
@@ -95,7 +95,7 @@ const SignInInstructions = () => {
         </div>
         {isFirefox && (
           <div
-            className="flex p-3 text-sm border text-gray-600 rounded-lg bg-gray-50"
+            className="flex p-3 text-sm border border-gray-200 text-gray-600 rounded-lg bg-gray-50"
             role="alert"
           >
             <FontAwesomeIcon icon={faFirefoxBrowser} className="mr-2 mt-1" />
@@ -335,7 +335,7 @@ const HmeGenerator = (props: {
     isEmailRefreshSubmitting || hmeEmail == reservedHme?.hme;
 
   const reservationFormInputClassName =
-    'appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder:text-gray-400 text-gray-900 focus:border-sky-400 focus:z-10 sm:text-sm';
+    'appearance-none bg-[revert] rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder:text-gray-400 text-gray-900 focus:border-sky-400 focus:z-10 sm:text-sm';
 
   return (
     <TitledComponent
@@ -362,7 +362,7 @@ const HmeGenerator = (props: {
       </div>
       {hmeEmail && (
         <div className="space-y-3">
-          <hr />
+          <hr className="border-gray-200" />
           <form
             className={`space-y-3 ${
               isReservationFormDisabled ? 'opacity-70' : ''
@@ -408,7 +408,7 @@ const HmeGenerator = (props: {
           {reservedHme && <ReservationResult hme={reservedHme} />}
         </div>
       )}
-      <hr />
+      <hr className="border-gray-200" />
       <div className="grid grid-cols-2">
         <div>
           <FooterButton
@@ -642,7 +642,7 @@ const HmeManager = (props: {
         </div>
         <input
           type="search"
-          className="pl-9 p-2 w-full rounded-sm placeholder:text-gray-400 border border-gray-200 focus:border-sky-400"
+          className="pl-9 p-2 bg-white w-full rounded-sm placeholder:text-gray-400 border border-gray-200 focus:border-sky-400"
           placeholder="Search"
           aria-label="Search through your HideMyEmail addresses"
           onChange={(e) => {
@@ -654,7 +654,7 @@ const HmeManager = (props: {
     );
 
     const btnBaseClassName =
-      'p-2 w-full text-left border-b last:border-b-0 cursor-pointer truncate focus:outline-sky-400';
+      'p-2 w-full text-left border-b border-gray-200 last:border-b-0 cursor-pointer truncate focus:outline-sky-400';
     const btnClassName = `${btnBaseClassName} hover:bg-gray-100`;
     const selectedBtnClassName = `${btnBaseClassName} text-white bg-sky-400 font-medium`;
 
@@ -686,7 +686,9 @@ const HmeManager = (props: {
     return (
       <div className="grid grid-cols-2" style={{ height: 398 }}>
         <div className="overflow-y-auto text-sm rounded-l-md border border-gray-200">
-          <div className="sticky top-0 border-b">{searchBox}</div>
+          <div className="sticky top-0 border-b border-gray-200">
+            {searchBox}
+          </div>
           {hmeEmails.length === 0 && searchPrompt ? noSearchResult : labelList}
         </div>
         <div className="overflow-y-auto p-2 rounded-r-md border border-l-0 border-gray-200">
@@ -732,7 +734,7 @@ const HmeManager = (props: {
       subtitle="Manage your HideMyEmail addresses"
     >
       {resolveMainChildComponent()}
-      <hr />
+      <hr className="border-gray-200" />
       <div className="grid grid-cols-2">
         <div>
           <FooterButton

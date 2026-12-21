@@ -17,7 +17,7 @@ const Notice = (props: {
 
   const colourPalette = isAlert
     ? 'bg-yellow-50 border-yellow-400 text-yellow-600'
-    : 'text-gray-600 bg-gray-50';
+    : 'text-gray-600 bg-gray-50 border-gray-200';
 
   return (
     <div
@@ -122,7 +122,7 @@ const AutofillableDemoInput = (props: {
         )}
       </label>
       <input
-        className="block w-full rounded-md relative px-3 py-2 border border-gray-300 placeholder:text-gray-400 text-gray-900 focus:outline-hidden focus:ring-sky-400 focus:border-sky-400 focus:z-10 sm:text-sm"
+        className="block w-full bg-white rounded-md relative px-3 py-2 border border-gray-300 placeholder:text-gray-400 text-gray-900 focus:outline-hidden focus:ring-sky-400 focus:border-sky-400 focus:z-10 sm:text-sm"
         defaultValue={autofillableInputValue}
         onInput={(e) =>
           setAutofillableInputValue((e.target as HTMLInputElement).value)
@@ -155,7 +155,7 @@ const UsageInstructions = () => {
       </div>
       <div className="space-y-2">
         <p>Try it yourself:</p>
-        <div className="w-full max-w-md p-3 border rounded-lg bg-gray-50">
+        <div className="w-full max-w-md p-3 border border-gray-200 rounded-lg bg-gray-50">
           <form className="space-y-2">
             <AutofillableDemoInput
               label="Autofill via button"
@@ -258,12 +258,12 @@ const Userguide = () => {
           <h3 className="font-bold text-lg mb-3">Sign-in to iCloud</h3>
           <SignInInstructions />
         </div>
-        <hr />
+        <hr className="border-gray-200" />
         <div>
           <h3 className="font-bold text-lg mb-3">How to use?</h3>
           <UsageInstructions />
         </div>
-        <hr />
+        <hr className="border-gray-200" />
         <div>
           <h3 className="font-bold text-lg mb-3">Advanced</h3>
           <TechnicalOverview />
