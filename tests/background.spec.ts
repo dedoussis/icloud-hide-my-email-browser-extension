@@ -48,6 +48,28 @@ test.describe('signed-out installation', () => {
   });
 });
 
+test('a web sign-out and subsequent iCloud login update the extension', async ({
+  extension,
+  context,
+}) => {
+  expect(await webAuth(context, 'logout')).toBe(200);
+  const worker = context.serviceWorkers()[0];
+  const signedIn = () =>
+    worker.evaluate(
+      async () => !!(await chrome.storage.local.get('clientState')).clientState
+    );
+  await expect.poll(signedIn).toBe(false);
+  const first = await extension.openPopup();
+  await expect(
+    first.getByText('Sign in to iCloud', { exact: true })
+  ).toBeVisible();
+  await first.close();
+  expect(await webAuth(context, 'accountLogin')).toBe(200);
+  await expect.poll(signedIn).toBe(true);
+  const next = await extension.openPopup();
+  await expect(next.getByText(suggestion)).toBeVisible();
+});
+
 test('known bug: a failed web logout signs the extension out', async ({
   extension,
   context,
@@ -79,6 +101,17 @@ test('expiry between generation and reservation leaves the field empty and allow
   await button(website, suggestion).click();
   await expect(email(website)).toHaveValue(suggestion);
   expect(account.emails).toHaveLength(3);
+});
+
+test('an email field wakes a stopped extension worker', async ({
+  extension,
+  context,
+}) => {
+  await stopWorker(context);
+  await extension.website.getByLabel('Email').click();
+  await expect(
+    extension.website.getByRole('button', { name: suggestion })
+  ).toBeEnabled();
 });
 
 test('worker can restart before generation and again before reservation', async ({

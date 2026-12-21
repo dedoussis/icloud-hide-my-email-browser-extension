@@ -2,9 +2,12 @@
 
 # dependencies
 /node_modules
+/tests/node_modules/
 
 # testing
 /coverage
+/tests/test-results/
+/tests/playwright-report/
 
 # production
 /build
