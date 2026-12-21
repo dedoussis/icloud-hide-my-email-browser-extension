@@ -3,7 +3,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { expect, type Locator } from '@playwright/test';
 
-// Each browser gets its own X server. Native keystrokes must never go to
+// Each browser gets its own X server. Native input must never go to
 // another worker or to the developer's desktop.
 async function withDisplay(use: (display: string) => Promise<void>) {
   const server = spawn(
@@ -26,7 +26,11 @@ async function withDisplay(use: (display: string) => Promise<void>) {
   }
 }
 
-export async function selectMenu(field: Locator, display?: string) {
+export async function selectMenu(
+  field: Locator,
+  display?: string,
+  method: 'keyboard' | 'mouse' = 'keyboard'
+) {
   const page = field.page();
   await page.bringToFront();
   if (!display) throw new Error('Native menu tests require Xvfb');
@@ -41,7 +45,17 @@ export async function selectMenu(field: Locator, display?: string) {
     xdo('search', '--onlyvisible', '--name', '^$').trim().split('\n');
   const before = new Set(windows());
   await field.click({ button: 'right' });
-  await expect.poll(() => windows().some((id) => !before.has(id))).toBe(true);
+  const menu = () => windows().find((id) => !before.has(id));
+  await expect.poll(menu).toBeDefined();
+  if (method === 'mouse') {
+    // In the pinned Chrome image, Generate and reserve sits just above Inspect.
+    const id = menu();
+    if (!id) throw new Error('Chrome closed the context menu before the click');
+    const geometry = xdo('getwindowgeometry', '--shell', id);
+    const height = Number(geometry.match(/HEIGHT=(\d+)/)?.[1]);
+    xdo('mousemove', '--window', id, '100', String(height - 65), 'click', '1');
+    return;
+  }
   // The unique G mnemonic immediately activates Generate and reserve.
   // Escape dismisses the native menu when the extension item is hidden.
   xdo('key', 'g', 'Escape');

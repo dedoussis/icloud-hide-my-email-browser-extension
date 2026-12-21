@@ -4,9 +4,16 @@ Playwright runs the unpacked extension in Chrome with a fresh profile and mock i
 
 ## Setup
 
-Run all commands from the repository root. Stop the dev server. With Node 18, run `npm ci` once and `npm run build` after each change.
+Run all commands from the repository root. Stop the dev server so it cannot overwrite the production build. With Node 18, run `npm ci` once and `npm run build` after each change.
 
-[Run in Docker](../README.md#dev-environment) to match CI's Chrome, fonts and native context menus. Append filters to the Docker command or replace its final `npm test` with `npm run test:update`. The image requires Linux amd64 or emulation on ARM.
+[Build the Docker image](../README.md#dev-environment) to match CI’s Chrome, fonts and native context menus. On ARM, add `--platform linux/amd64` to both Docker commands and enable emulation.
+
+```sh
+docker run --rm --init --network none --shm-size=1g \
+  -u "$(id -u):$(id -g)" -v "$PWD:/repo" hme npm test
+```
+
+Append filters to the command or replace `npm test` with `npm run test:update`.
 
 ## Running tests
 

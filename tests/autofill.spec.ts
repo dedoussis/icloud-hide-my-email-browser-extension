@@ -178,7 +178,7 @@ test.describe('context menu autofill', () => {
     expect(account.reservations).toBe(1);
   });
 
-  test('fills only the right-clicked field, notifies the site and copies the alias', async ({
+  test('left-clicking the menu item fills only the right-clicked field, notifies the site and copies the alias', async ({
     extension,
     menuDisplay,
   }) => {
@@ -190,7 +190,7 @@ test.describe('context menu autofill', () => {
     await appendToForm(website, '<label>Backup<input type="email"></label>');
     const field = website.getByLabel('Backup');
     account.pauseNext('reservation');
-    await selectMenu(field, menuDisplay);
+    await selectMenu(field, menuDisplay, 'mouse');
     await expect(field).toHaveValue('Hide My Email — Loading...');
     await expect.poll(() => account.reservations).toBe(1);
     await expect(website.getByRole('button')).toHaveCount(0);
