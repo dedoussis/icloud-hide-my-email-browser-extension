@@ -63,25 +63,14 @@ export const TitledComponent = (props: {
   subtitle: string;
   children?: React.ReactNode;
 }) => {
-  const children =
-    props.children instanceof Array ? props.children : [props.children];
-
   return (
     <div className="text-base space-y-3">
       <div className="text-center">
         <h1 className="text-3xl font-bold text-gray-900">{props.title}</h1>
         <h2 className="font-medium text-gray-400">{props.subtitle}</h2>
       </div>
-      {children?.map((child, key) => {
-        return (
-          child && (
-            <React.Fragment key={key}>
-              <hr />
-              {child}
-            </React.Fragment>
-          )
-        );
-      })}
+      <hr />
+      {props.children}
     </div>
   );
 };
@@ -92,8 +81,6 @@ export const Link = (
     HTMLAnchorElement
   >
 ) => {
-  // https://github.com/jsx-eslint/eslint-plugin-react/issues/3284
-  // eslint-disable-next-line react/prop-types
   const { className, children, ...restProps } = props;
   return (
     <a

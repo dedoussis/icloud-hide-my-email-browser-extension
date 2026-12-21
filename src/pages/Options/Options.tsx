@@ -105,7 +105,7 @@ const SelectFwdToForm = () => {
   return (
     <form className="space-y-3" onSubmit={onSelectedFwdToSubmit}>
       {fwdToEmails?.map((fwdToEmail, key) => (
-        <div className="flex items-center mb-3" key={key}>
+        <div className="flex items-center mb-3" key={fwdToEmail}>
           <input
             onChange={() => setSelectedFwdToEmail(fwdToEmail)}
             checked={fwdToEmail === selectedFwdToEmail}
@@ -198,10 +198,12 @@ const Options = () => {
           <h3 className="font-bold text-lg mb-3">Disclaimer</h3>
           <Disclaimer />
         </div>
+        <hr />
         <div>
           <h3 className="font-bold text-lg mb-3">Forward To Address</h3>
           <SelectFwdToForm />
         </div>
+        <hr />
         <div>
           <h3 className="font-bold text-lg mb-3">Autofill</h3>
           <AutofillForm />

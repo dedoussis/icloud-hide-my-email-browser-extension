@@ -362,6 +362,7 @@ const HmeGenerator = (props: {
       </div>
       {hmeEmail && (
         <div className="space-y-3">
+          <hr />
           <form
             className={`space-y-3 ${
               isReservationFormDisabled ? 'opacity-70' : ''
@@ -407,6 +408,7 @@ const HmeGenerator = (props: {
           {reservedHme && <ReservationResult hme={reservedHme} />}
         </div>
       )}
+      <hr />
       <div className="grid grid-cols-2">
         <div>
           <FooterButton
@@ -434,13 +436,6 @@ const HmeDetails = (props: {
 
   const [error, setError] = useState<string>();
 
-  // Reset the error and the loaders when a new HME prop is passed to this component
-  useEffect(() => {
-    setError(undefined);
-    setIsActivateSubmitting(false);
-    setIsDeleteSubmitting(false);
-  }, [props.hme]);
-
   const onActivationClick = async () => {
     setIsActivateSubmitting(true);
     try {
@@ -450,6 +445,7 @@ const HmeDetails = (props: {
       } else {
         await pms.reactivateHme(props.hme.anonymousId);
       }
+      setError(undefined);
       props.activationCallback();
     } catch (e) {
       setError(e.toString());
@@ -664,7 +660,7 @@ const HmeManager = (props: {
 
     const labelList = hmeEmails.map((hme, idx) => (
       <button
-        key={idx}
+        key={hme.anonymousId}
         aria-current={selectedHmeIdx === idx}
         type="button"
         className={idx === selectedHmeIdx ? selectedBtnClassName : btnClassName}
@@ -696,6 +692,7 @@ const HmeManager = (props: {
         <div className="overflow-y-auto p-2 rounded-r-md border border-l-0 border-gray-200">
           {selectedHmeEmail && (
             <HmeDetails
+              key={selectedHmeEmail.anonymousId}
               client={props.client}
               hme={selectedHmeEmail}
               activationCallback={activationCallbackFactory(selectedHmeEmail)}
@@ -735,6 +732,7 @@ const HmeManager = (props: {
       subtitle="Manage your HideMyEmail addresses"
     >
       {resolveMainChildComponent()}
+      <hr />
       <div className="grid grid-cols-2">
         <div>
           <FooterButton

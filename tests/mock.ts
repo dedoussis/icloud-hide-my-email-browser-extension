@@ -23,7 +23,7 @@ function alias(hme: string, label: string, note: string, id: number) {
   };
 }
 
-type Operation = 'generation' | 'reservation';
+type Operation = 'generation' | 'reservation' | 'alias change';
 
 export class MockAccount {
   emails = [
@@ -142,6 +142,7 @@ export class MockAccount {
       case 'POST https://mock.icloud.com/v1/hme/deactivate':
       case 'POST https://mock.icloud.com/v1/hme/reactivate':
       case 'POST https://mock.icloud.com/v1/hme/delete': {
+        await this.waitIfPaused('alias change');
         const { anonymousId } = request.postDataJSON();
         const email = this.emails.find(
           (item) => item.anonymousId === anonymousId

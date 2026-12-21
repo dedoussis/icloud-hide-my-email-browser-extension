@@ -104,7 +104,7 @@ const AutofillableDemoInput = (props: {
   inputAttributes: InputHTMLAttributes<HTMLInputElement>;
   label: string;
 }) => {
-  const [autofillableInputValue, setAutoFillableInputValue] =
+  const [autofillableInputValue, setAutofillableInputValue] =
     useState<string>();
 
   return (
@@ -125,7 +125,7 @@ const AutofillableDemoInput = (props: {
         className="block w-full rounded-md relative px-3 py-2 border border-gray-300 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-sky-400 focus:border-sky-400 focus:z-10 sm:text-sm"
         defaultValue={autofillableInputValue}
         onInput={(e) =>
-          setAutoFillableInputValue((e.target as HTMLInputElement).value)
+          setAutofillableInputValue((e.target as HTMLInputElement).value)
         }
         {...props.inputAttributes}
       />
@@ -258,10 +258,12 @@ const Userguide = () => {
           <h3 className="font-bold text-lg mb-3">Sign-in to iCloud</h3>
           <SignInInstructions />
         </div>
+        <hr />
         <div>
           <h3 className="font-bold text-lg mb-3">How to use?</h3>
           <UsageInstructions />
         </div>
+        <hr />
         <div>
           <h3 className="font-bold text-lg mb-3">Advanced</h3>
           <TechnicalOverview />

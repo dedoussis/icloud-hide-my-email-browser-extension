@@ -54,6 +54,23 @@ test('deactivate and reactivate the selected alias across popup sessions', async
   expect(extension.account.emails.every((item) => item.isActive)).toBe(true);
 });
 
+test('deactivation preserves focus on the Copy button', async ({
+  extension,
+}) => {
+  const popup = await openManager(extension);
+  extension.account.pauseNext('alias change');
+  const deactivate = popup.getByTitle('Deactivate', { exact: true });
+  await deactivate.click();
+  await expect(deactivate).toBeDisabled();
+
+  const copy = popup.getByTitle('Copy', { exact: true });
+  await copy.focus();
+  await expect(copy).toBeFocused();
+  extension.account.resume();
+  await expect(popup.getByTitle('Reactivate')).toBeEnabled();
+  await expect(copy).toBeFocused();
+});
+
 test('delete only the inactive alias and select the remaining row', async ({
   extension,
 }) => {
