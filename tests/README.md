@@ -6,7 +6,7 @@ Playwright runs the unpacked extension in Chrome with a fresh profile and mock i
 
 Use Node 18 (`.nvmrc`), npm, Bash, Git, tar and Docker with BuildKit. On Windows, use WSL. Docker must support Linux amd64 containers, including emulation on ARM.
 
-The [test image](Dockerfile) supplies Chrome Stable, fonts, Xvfb and xdotool. Playwright comes from the project lockfile. The offline suite runs without network access, including the native context menu tests.
+The [Dockerfile](../Dockerfile) supplies Chrome Stable, fonts, Xvfb and xdotool. Playwright comes from the project lockfile. The offline suite runs without network access, including the native context menu tests.
 
 ## First run
 
@@ -19,7 +19,7 @@ npm run build:baseline
 npm run compare
 ```
 
-`compare` renders 26 reference screenshots from 1.2.9 in `tests/.baseline/screenshots/`, then tests your build against them. Rerun it when the image or screenshot tests change. To update Chrome, change the package URL and SHA-256 together in the Dockerfile.
+`compare` renders 26 reference screenshots from 1.2.9 in `tests/.baseline/screenshots/`, then tests your build against them. Rerun it when the image or screenshot tests change. To update Chrome, change `CHROME_VERSION` in the Dockerfile.
 
 ## Iterating
 

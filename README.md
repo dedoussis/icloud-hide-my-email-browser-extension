@@ -53,21 +53,7 @@ This extension is entirely written in TypeScript. The UI pages of the extension 
 
 ### Dev environment
 
-Development was carried out in an environment that matches the following Docker image:
-
-```Dockerfile
-FROM node:18.12.1-alpine3.17
-
-RUN apk add --update --no-cache g++ make python3
-
-ADD . /opt/extension
-
-WORKDIR /opt/extension
-
-ENTRYPOINT ["sh"]
-```
-
-The [Chrome regression tests](tests/README.md) use a separate Docker image. Run them from the host with Docker running.
+Use Node 18 (`.nvmrc`) to build the extension. The [Chrome tests](tests/README.md) use Docker to run the same [image](Dockerfile) locally and in GitHub Actions.
 
 ### Development workflow
 
@@ -78,7 +64,7 @@ Note: the following console commands are to be executed from the root directory 
 <!-- prettier-ignore-start -->
 | # | Description | Chromium | Firefox |
 | - | - | - | - |
-| 0 | Configure node environment (not required when building with Docker) | `nvm use` | `nvm use` |
+| 0 | Configure Node | `nvm use` | `nvm use` |
 | 1 | Install deps | `npm ci` | `npm ci && npm i -g web-ext` |
 | 2 | Spin up the DevServer. The server generates the `build` dir. | `npm run start` | `npm run start:firefox` |
 | 3 | Load the unpacked extension on the browser |  The `build` dir can be loaded as an unpacked extension through the browser's UI. See the relevant [Google Chrome guide](https://developer.chrome.com/docs/extensions/mv3/getstarted/development-basics/#load-unpacked). | `web-ext -s build run` |
