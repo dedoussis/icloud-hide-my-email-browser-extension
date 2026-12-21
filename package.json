@@ -20,7 +20,7 @@
     "prettier:check": "prettier --check '**/*.{js,mjs,jsx,ts,tsx,json,css,scss,md}'",
     "test": "playwright test",
     "test:update": "playwright test --update-snapshots=changed",
-    "typecheck": "tsc --noEmit && tsc --ignoreConfig --noEmit --strict --target es2022 --module nodenext --types node,chrome --skipLibCheck playwright.config.ts tests/*.ts",
+    "typecheck": "tsc --noEmit && tsc -p tests",
     "test:live": "HME_LIVE=1 playwright test"
   },
   "dependencies": {

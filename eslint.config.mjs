@@ -32,5 +32,9 @@ export default defineConfig([
       react.configs['recommended-typescript'],
       a11y.configs.recommended,
     ],
+    rules: {
+      '@eslint-react/dom-no-unknown-property': 'error',
+      '@eslint-react/dom-no-unsafe-target-blank': 'error',
+    },
   },
 ]);

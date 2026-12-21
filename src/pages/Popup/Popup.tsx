@@ -445,6 +445,7 @@ const HmeDetails = (props: {
       } else {
         await pms.reactivateHme(props.hme.anonymousId);
       }
+      setError(undefined);
       props.activationCallback();
     } catch (e) {
       setError(e.toString());
@@ -691,7 +692,7 @@ const HmeManager = (props: {
         <div className="overflow-y-auto p-2 rounded-r-md border border-l-0 border-gray-200">
           {selectedHmeEmail && (
             <HmeDetails
-              key={`${selectedHmeEmail.anonymousId}:${selectedHmeEmail.isActive}`}
+              key={selectedHmeEmail.anonymousId}
               client={props.client}
               hme={selectedHmeEmail}
               activationCallback={activationCallbackFactory(selectedHmeEmail)}
