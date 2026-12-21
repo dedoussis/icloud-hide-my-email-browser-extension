@@ -56,7 +56,7 @@ This extension is entirely written in TypeScript. The UI pages of the extension 
 Development was carried out in an environment that matches the following Docker image:
 
 ```Dockerfile
-FROM node:18.20.8-alpine3.21
+FROM node:26.15.1-alpine
 
 RUN apk add --update --no-cache g++ make python3
 

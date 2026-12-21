@@ -14,7 +14,7 @@ Playwright → Chrome with the unpacked extension
 
 ## Setup
 
-Run all commands from the repository root. Stop the dev server so it cannot overwrite the production build. With Node 18, run `npm ci` once and `npm run build` after each change.
+Run all commands from the repository root. Stop the dev server so it cannot overwrite the production build. With Node 26, run `npm ci` once and `npm run build` after each change.
 
 Use the [test image](../Dockerfile) to match CI’s Chrome, fonts and native context menus. On ARM, add `--platform linux/amd64` to both Docker commands and enable emulation.
 
