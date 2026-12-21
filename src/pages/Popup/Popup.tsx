@@ -362,6 +362,7 @@ const HmeGenerator = (props: {
       </div>
       {hmeEmail && (
         <div className="space-y-3">
+          <hr />
           <form
             className={`space-y-3 ${
               isReservationFormDisabled ? 'opacity-70' : ''
@@ -407,6 +408,7 @@ const HmeGenerator = (props: {
           {reservedHme && <ReservationResult hme={reservedHme} />}
         </div>
       )}
+      <hr />
       <div className="grid grid-cols-2">
         <div>
           <FooterButton
@@ -729,6 +731,7 @@ const HmeManager = (props: {
       subtitle="Manage your HideMyEmail addresses"
     >
       {resolveMainChildComponent()}
+      <hr />
       <div className="grid grid-cols-2">
         <div>
           <FooterButton

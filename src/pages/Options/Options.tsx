@@ -198,10 +198,12 @@ const Options = () => {
           <h3 className="font-bold text-lg mb-3">Disclaimer</h3>
           <Disclaimer />
         </div>
+        <hr />
         <div>
           <h3 className="font-bold text-lg mb-3">Forward To Address</h3>
           <SelectFwdToForm />
         </div>
+        <hr />
         <div>
           <h3 className="font-bold text-lg mb-3">Autofill</h3>
           <AutofillForm />

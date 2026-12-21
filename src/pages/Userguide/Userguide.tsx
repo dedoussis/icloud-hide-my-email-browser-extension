@@ -258,10 +258,12 @@ const Userguide = () => {
           <h3 className="font-bold text-lg mb-3">Sign-in to iCloud</h3>
           <SignInInstructions />
         </div>
+        <hr />
         <div>
           <h3 className="font-bold text-lg mb-3">How to use?</h3>
           <UsageInstructions />
         </div>
+        <hr />
         <div>
           <h3 className="font-bold text-lg mb-3">Advanced</h3>
           <TechnicalOverview />
