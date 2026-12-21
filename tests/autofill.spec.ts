@@ -7,6 +7,8 @@ test('autofill reserves the suggestion and notifies the website', async ({
   extension,
 }) => {
   const { website, account } = extension;
+  // A site can customize Tailwind spacing without resizing our button.
+  await website.addStyleTag({ content: ':root { --spacing: 8px; }' });
   const field = website.getByLabel('Email');
   await field.click();
   const button = website.getByRole('button', { name: suggestion });
