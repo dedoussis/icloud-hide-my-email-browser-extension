@@ -23,9 +23,7 @@
     "test:baseline": "bash tests/docker.sh env EXTENSION_DIR=.baseline/build node_modules/.bin/playwright test",
     "typecheck": "tsc --noEmit --strict --target es2022 --module commonjs --skipLibCheck playwright.config.ts tests/*.ts",
     "compare": "bash tests/docker.sh bash tests/compare.sh",
-    "test:live": "HME_LIVE=read playwright test",
-    "test:live:suggest": "HME_LIVE=suggest playwright test",
-    "test:live:lifecycle": "HME_LIVE=lifecycle playwright test"
+    "test:live": "HME_LIVE=1 playwright test"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^6.6.0",

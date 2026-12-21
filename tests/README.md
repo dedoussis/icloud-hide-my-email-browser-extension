@@ -42,16 +42,12 @@ Eight tests named `known bug:` check the current behavior directly. Run `npm tes
 - Changing focus during a context-menu reservation can overwrite another field.
 - Autofill can break after inserting an input, removing an identical sibling or replacing a form with an identical copy.
 
-## Live iCloud checks
+## Live iCloud check
 
-These commands run outside Docker with local Google Chrome Stable (`CHROME_PATH` overrides the executable). They contact Apple and won't run in CI. Use a trusted machine and network with an iCloud+ account. A managed proxy may inspect login traffic.
+`npm run test:live` checks forwarding and generates one suggestion. **Every run reserves, deactivates and permanently deletes that temporary alias.**
 
-```sh
-npm run test:live            # Check the forwarding address
-npm run test:live:suggest    # Generate one suggestion without saving
-npm run test:live:lifecycle  # Reserve, deactivate and permanently delete one alias
-```
+Use a trusted machine and network with an iCloud+ account. The test uses local Chrome Stable outside Docker (`CHROME_PATH` overrides the executable) and refuses to run in CI.
 
-Sign in and complete two-factor authentication within five minutes. Once iCloud loads, close only the iCloud tab. Leave the blank tab open. The test installs the extension and runs once, without retries or traces.
+Sign in and complete two-factor authentication within five minutes. Once iCloud loads, close only the iCloud tab. Leave the blank tab open. The test runs once without retries or traces.
 
-**Only the lifecycle check changes your account.** It prints a unique label before reserving the alias and verifies the new ID before cleanup. If the popup fails, it attempts cleanup from the extension page. If the run stops early or can't confirm deletion, look for the printed label in both active and inactive addresses before trying again.
+The test prints a unique label before reservation and verifies the new alias ID before cleanup. If interrupted, check both active and inactive addresses for that label.

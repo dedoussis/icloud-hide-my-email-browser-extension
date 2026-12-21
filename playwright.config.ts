@@ -7,13 +7,10 @@ if (
   live &&
   (process.env.CI ||
     process.env.GITHUB_ACTIONS ||
-    !['read', 'suggest', 'lifecycle'].includes(live) ||
-    process.env.npm_lifecycle_event !==
-      (live === 'read' ? 'test:live' : 'test:live:' + live))
+    live !== '1' ||
+    process.env.npm_lifecycle_event !== 'test:live')
 ) {
-  throw new Error(
-    'Use the explicit live npm scripts on a trusted local machine outside CI.'
-  );
+  throw new Error('Run npm run test:live on a trusted machine outside CI.');
 }
 if (live) process.env.PLAYWRIGHT_NO_COPY_PROMPT = '1';
 export default defineConfig({

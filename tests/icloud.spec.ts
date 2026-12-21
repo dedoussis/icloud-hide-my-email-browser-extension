@@ -8,14 +8,15 @@ import { AliasLifecycle } from './aliasLifecycle';
 import { test, initializeExtension } from './browser';
 import { MockAccount, setupUrl } from './mock';
 
-const liveMode = process.env.HME_LIVE;
-test.use({ live: Boolean(liveMode) });
+const live = process.env.HME_LIVE === '1';
+test.use({ live });
 
 async function manualSignIn(context: BrowserContext) {
   // The extension is not installed until the interactive sign-in tab is closed.
   const login = await context.newPage();
   console.log(
-    'Sign in to iCloud in the new Chrome window, finish 2FA, then close only the iCloud tab.'
+    'This test reserves, deactivates and permanently deletes one temporary alias. ' +
+      'Sign in to iCloud in the new Chrome window, finish 2FA, then close only the iCloud tab.'
   );
   await login.goto('https://www.icloud.com/', {
     waitUntil: 'domcontentloaded',
@@ -68,59 +69,52 @@ async function checkForwarding(page: Page) {
     .toBe(true);
 }
 
-// All three checks run offline by default. Each live command selects just one.
-for (const mode of ['read', 'suggest', 'lifecycle'] as const) {
-  if (liveMode && liveMode !== mode) continue;
-  const title = liveMode ? 'live' : 'offline rehearsal';
-  test(`${title} iCloud ${mode}`, async ({ context, live }) => {
-    if (live) {
-      test.setTimeout(420000);
-      await manualSignIn(context);
+const title = live ? 'live' : 'offline rehearsal';
+test(`${title} iCloud forwarding and alias lifecycle`, async ({ context }) => {
+  if (live) {
+    test.setTimeout(420000);
+    await manualSignIn(context);
+  }
+  const account = live ? undefined : new MockAccount();
+  const lifecycle = new AliasLifecycle();
+  // Installation, menu setup, options and popup can each validate once.
+  // Options, popup, manager and cleanup can each fetch the list once.
+  const remaining = { validate: 4, list: 4, generate: 1 };
+  let blocked = false;
+  await context.route(/^https?:/, (route) => {
+    const request = route.request();
+    const name = operation(request);
+    if (name && remaining[name] > 0) remaining[name]--;
+    else if (!lifecycle.consume(request)) {
+      if (request.resourceType() !== 'image') blocked = true;
+      return route.abort();
     }
-    const account = live ? undefined : new MockAccount();
-    const lifecycle = mode === 'lifecycle' ? new AliasLifecycle() : undefined;
-    // Installation, menu setup and the extension page can each validate once.
-    const remaining = {
-      validate: 3,
-      list: lifecycle ? 3 : 1,
-      generate: mode === 'read' ? 0 : 1,
-    };
-    let blocked = false;
-    await context.route(/^https?:/, (route) => {
-      const request = route.request();
-      const name = operation(request);
-      if (name && remaining[name] > 0) remaining[name]--;
-      else if (!lifecycle?.consume(request)) {
-        if (request.resourceType() !== 'image') blocked = true;
-        return route.abort();
-      }
-      return account ? account.handle(route) : route.continue();
-    });
-
-    const popup = await initializeExtension(context);
-    const page = await context.newPage();
-    const waitFor = (name: 'list' | 'generate') =>
-      page.waitForResponse((r) => operation(r.request()) === name, {
-        timeout: 15000,
-      });
-    // The popup fetches both responses concurrently.
-    const [list, generated] = await Promise.all([
-      waitFor('list'),
-      mode === 'read' ? undefined : waitFor('generate'),
-      page.goto(mode === 'read' ? new URL('options.html', popup).href : popup),
-    ]);
-    expect(list.ok()).toBe(true);
-    const data = await list.json().catch(() => null);
-    expect(Array.isArray(data?.result?.hmeEmails)).toBe(true);
-    expect(Array.isArray(data?.result?.forwardToEmails)).toBe(true);
-
-    if (!generated) await checkForwarding(page);
-    else if (lifecycle)
-      await lifecycle.run(page, list, generated, data.result.hmeEmails);
-    else await checkSuggestion(page);
-
-    expect(remaining.validate).toBeLessThan(3);
-    expect(remaining.generate).toBe(0);
-    expect(blocked).toBe(false);
+    return account ? account.handle(route) : route.continue();
   });
-}
+
+  const popup = await initializeExtension(context);
+  const page = await context.newPage();
+  await page.goto(new URL('options.html', popup).href);
+  await checkForwarding(page);
+
+  const waitFor = (name: 'list' | 'generate') =>
+    page.waitForResponse((r) => operation(r.request()) === name, {
+      timeout: 15000,
+    });
+  // The popup fetches both responses concurrently.
+  const [list, generated] = await Promise.all([
+    waitFor('list'),
+    waitFor('generate'),
+    page.goto(popup),
+  ]);
+  expect(list.ok()).toBe(true);
+  const data = await list.json().catch(() => null);
+  expect(Array.isArray(data?.result?.hmeEmails)).toBe(true);
+  expect(Array.isArray(data?.result?.forwardToEmails)).toBe(true);
+
+  await checkSuggestion(page);
+  await lifecycle.run(page, list, generated, data.result.hmeEmails);
+  expect(remaining.validate).toBeLessThan(4);
+  expect(remaining.generate).toBe(0);
+  expect(blocked).toBe(false);
+});
