@@ -1,0 +1,52 @@
+@import 'tailwindcss' source('./');
+
+/* Keep the extension's original palette and system font stack. */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --color-blue-300: #93c5fd;
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-900: #111827;
+  --color-green-100: #dcfce7;
+  --color-green-300: #86efac;
+  --color-green-500: #22c55e;
+  --color-green-700: #15803d;
+  --color-green-800: #166534;
+  --color-red-100: #fee2e2;
+  --color-red-300: #fca5a5;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  --color-sky-400: #38bdf8;
+  --color-sky-500: #0ea5e9;
+  --color-yellow-50: #fefce8;
+  --color-yellow-400: #facc15;
+  --color-yellow-600: #ca8a04;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-gray-200);
+  }
+
+  input,
+  textarea {
+    background-color: revert;
+    border-radius: revert;
+  }
+
+  input[type='search'] {
+    appearance: textfield;
+  }
+
+  button:enabled {
+    cursor: pointer;
+  }
+}

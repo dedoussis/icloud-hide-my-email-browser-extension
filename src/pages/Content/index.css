@@ -1,19 +1,30 @@
+/* Injected into third-party pages. Keep styles scoped and independent of Tailwind. */
 .d1691f0f-b8f0-495e-9ffb-fe4e6f84b518-button {
-  @apply bg-sky-400 text-white w-full rounded p-2 my-1 font-sans font-medium;
+  width: 100%;
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  background-color: #38bdf8;
+  color: white;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  font-weight: 500;
 }
 
-.d1691f0f-b8f0-495e-9ffb-fe4e6f84b518-hover-button {
-  @apply hover:bg-sky-500;
+.d1691f0f-b8f0-495e-9ffb-fe4e6f84b518-hover-button:hover {
+  background-color: #0ea5e9;
 }
 
 .d1691f0f-b8f0-495e-9ffb-fe4e6f84b518-cursor-not-allowed {
-  @apply cursor-not-allowed;
+  cursor: not-allowed;
 }
 
 .d1691f0f-b8f0-495e-9ffb-fe4e6f84b518-cursor-progress {
-  @apply cursor-progress;
+  cursor: progress;
 }
 
 .d1691f0f-b8f0-495e-9ffb-fe4e6f84b518-cursor-pointer {
-  @apply cursor-pointer;
+  cursor: pointer;
 }
