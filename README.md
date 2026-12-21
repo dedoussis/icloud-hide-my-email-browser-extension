@@ -55,8 +55,16 @@ This extension is entirely written in TypeScript. The UI pages of the extension 
 
 Development was carried out in an environment that matches the following Docker image:
 
-```sh
-docker build -t hme .
+```Dockerfile
+FROM node:18.20.8-alpine3.21
+
+RUN apk add --update --no-cache g++ make python3
+
+ADD . /opt/extension
+
+WORKDIR /opt/extension
+
+ENTRYPOINT ["sh"]
 ```
 
 ### Development workflow
