@@ -28,7 +28,11 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
-      - run: npm test
+      - run: docker build -t hme-tests .
+      - name: Run Chrome regression tests
+        run: |
+          docker run --rm --init --network none --shm-size=1g -e GITHUB_ACTIONS \
+            -u "$(id -u):$(id -g)" -v "$PWD:/repo" hme-tests npm test
       - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:

@@ -53,7 +53,15 @@ This extension is entirely written in TypeScript. The UI pages of the extension 
 
 ### Dev environment
 
-Use Node 18 (`.nvmrc`) to build the extension. The [Chrome tests](tests/README.md) use Docker to run the same [image](Dockerfile) locally and in GitHub Actions.
+Use Node 18 (`.nvmrc`) to build the extension. After `npm ci` and `npm run build`, run the [Chrome tests](tests/README.md) in the same [image](Dockerfile) as GitHub Actions.
+
+```sh
+docker build --platform linux/amd64 -t hme-tests .
+docker run --rm --init --network none --shm-size=1g \
+  -u "$(id -u):$(id -g)" -v "$PWD:/repo" hme-tests npm test
+```
+
+The container mounts the repository, including `node_modules/` and `build/`. Rebuild the image only when the Dockerfile changes.
 
 ### Development workflow
 
@@ -69,7 +77,7 @@ Note: the following console commands are to be executed from the root directory 
 | 2 | Spin up the DevServer. The server generates the `build` dir. | `npm run start` | `npm run start:firefox` |
 | 3 | Load the unpacked extension on the browser |  The `build` dir can be loaded as an unpacked extension through the browser's UI. See the relevant [Google Chrome guide](https://developer.chrome.com/docs/extensions/mv3/getstarted/development-basics/#load-unpacked). | `web-ext -s build run` |
 | 4 | Develop against the local browser instance on which the `build` dir is loaded | N/A | N/A |
-| 5 | Stop the dev server and run the [Chrome regression tests](tests/README.md). | `npm run build && npm test` | `npm run build && npm test` (Chrome only) |
+| 5 | Stop the dev server and run the [Chrome regression tests](tests/README.md). | `npm run build`, then [run Chrome tests](#dev-environment) | Same as Chromium |
 | 6 | Prepare the production build | Reuse the tested `build/` from step 5 | `npm run build:firefox` |
 | 7 | Compress productionised artefact | `zip build.zip ./build/*` | `web-ext -s build build` |
 | 8 | Publish | [Chrome webstore dev console](https://chrome.google.com/webstore/devconsole/) | [Mozilla Add-on developer hub](https://addons.mozilla.org/en-US/developers/addon/icloud-hide-my-email/versions/submit/) |

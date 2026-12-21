@@ -7,4 +7,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     /tmp/chrome.deb fonts-dejavu-core fonts-noto-color-emoji xvfb xdotool \
     && rm -rf /tmp/chrome.deb /var/lib/apt/lists/*
 
+ENV HOME=/tmp
 WORKDIR /repo

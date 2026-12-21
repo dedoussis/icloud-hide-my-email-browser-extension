@@ -4,16 +4,16 @@ Playwright runs the unpacked extension in Chrome with a fresh profile and mock i
 
 ## Setup
 
-Use Node 18 (`.nvmrc`), npm, Bash and Docker with BuildKit. On Windows, use WSL. Docker must support Linux amd64 containers, including emulation on ARM.
+Stop the dev server. With Node 18, run `npm ci` once and `npm run build` after each change.
 
-The [Dockerfile](../Dockerfile) supplies Chrome Stable, fonts, Xvfb and xdotool. Playwright comes from the project lockfile. The offline suite runs without network access, including the native context menu tests.
+[Run in Docker](../README.md#dev-environment) to match CI's Chrome, fonts and native context menus. Append filters to the Docker command or replace its final `npm test` with `npm run test:update`. The image requires Linux amd64 or emulation on ARM.
 
 ## Running tests
 
-Stop the dev server. Run `npm ci` once from the repository root, then rebuild and test after each change.
+The npm scripts run Playwright directly. Running the full suite on the host requires Google Chrome Stable, Xvfb and xdotool. Different fonts or Chrome versions can affect screenshots.
 
 ```sh
-npm run build && npm test
+npm test
 npm test -- background.spec.ts contentScript.spec.ts
 npm test -- -g autofill
 npm test -- --ignore-snapshots  # Skip visual checks
@@ -25,7 +25,7 @@ npx playwright show-report tests/playwright-report
 
 `npm test` compares the current build against [committed screenshots](snapshots/) originally captured from 1.2.9 (`c63890f`). Missing or changed screenshots fail the test.
 
-After an intentional UI change, rebuild and run `npm run test:update` to update the references. Limit updates to a spec with `npm run test:update -- manager.spec.ts`. Review the PNG changes and commit them with the UI change.
+After an intentional UI change, rebuild and run `npm run test:update` in Docker to update the references. Limit updates to a spec with `npm run test:update -- manager.spec.ts`. Review the PNG changes and commit them with the UI change.
 
 ## Known bugs
 
