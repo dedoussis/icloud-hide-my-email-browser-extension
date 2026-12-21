@@ -28,7 +28,15 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
-      - run: docker build -t hme-tests .
+      - uses: docker/setup-buildx-action@v4.4.1
+      - name: Build Chrome test image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          tags: hme-tests
+          load: true
+          cache-from: type=gha,scope=hme-tests
+          cache-to: type=gha,scope=hme-tests,ignore-error=true
       - name: Run Chrome regression tests
         run: |
           docker run --rm --init --network none --shm-size=1g -e GITHUB_ACTIONS \
