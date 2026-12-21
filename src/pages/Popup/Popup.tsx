@@ -335,7 +335,7 @@ const HmeGenerator = (props: {
     isEmailRefreshSubmitting || hmeEmail == reservedHme?.hme;
 
   const reservationFormInputClassName =
-    'appearance-none bg-[revert] rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder:text-gray-400 text-gray-900 focus:border-sky-400 focus:z-10 sm:text-sm';
+    'appearance-none bg-[revert] rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder:text-gray-400 text-gray-900 focus:outline-hidden focus:border-sky-400 focus:z-10 sm:text-sm';
 
   return (
     <TitledComponent
@@ -642,7 +642,7 @@ const HmeManager = (props: {
         </div>
         <input
           type="search"
-          className="pl-9 p-2 bg-white w-full rounded-sm placeholder:text-gray-400 border border-gray-200 focus:border-sky-400"
+          className="pl-9 p-2 bg-white w-full rounded-sm placeholder:text-gray-400 border border-gray-200 focus:outline-hidden focus:border-sky-400"
           placeholder="Search"
           aria-label="Search through your HideMyEmail addresses"
           onChange={(e) => {
