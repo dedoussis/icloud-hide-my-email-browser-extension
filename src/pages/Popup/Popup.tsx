@@ -434,13 +434,6 @@ const HmeDetails = (props: {
 
   const [error, setError] = useState<string>();
 
-  // Reset the error and the loaders when a new HME prop is passed to this component
-  useEffect(() => {
-    setError(undefined);
-    setIsActivateSubmitting(false);
-    setIsDeleteSubmitting(false);
-  }, [props.hme]);
-
   const onActivationClick = async () => {
     setIsActivateSubmitting(true);
     try {
@@ -664,7 +657,7 @@ const HmeManager = (props: {
 
     const labelList = hmeEmails.map((hme, idx) => (
       <button
-        key={idx}
+        key={hme.anonymousId}
         aria-current={selectedHmeIdx === idx}
         type="button"
         className={idx === selectedHmeIdx ? selectedBtnClassName : btnClassName}
@@ -696,6 +689,7 @@ const HmeManager = (props: {
         <div className="overflow-y-auto p-2 rounded-r-md border border-l-0 border-gray-200">
           {selectedHmeEmail && (
             <HmeDetails
+              key={`${selectedHmeEmail.anonymousId}:${selectedHmeEmail.isActive}`}
               client={props.client}
               hme={selectedHmeEmail}
               activationCallback={activationCallbackFactory(selectedHmeEmail)}

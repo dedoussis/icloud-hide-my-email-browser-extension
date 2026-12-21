@@ -105,7 +105,7 @@ const SelectFwdToForm = () => {
   return (
     <form className="space-y-3" onSubmit={onSelectedFwdToSubmit}>
       {fwdToEmails?.map((fwdToEmail, key) => (
-        <div className="flex items-center mb-3" key={key}>
+        <div className="flex items-center mb-3" key={fwdToEmail}>
           <input
             onChange={() => setSelectedFwdToEmail(fwdToEmail)}
             checked={fwdToEmail === selectedFwdToEmail}
