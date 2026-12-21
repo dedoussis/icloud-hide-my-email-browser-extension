@@ -15,6 +15,7 @@ if (
 if (live) process.env.PLAYWRIGHT_NO_COPY_PROMPT = '1';
 export default defineConfig({
   testDir: 'tests',
+  forbidOnly: !!process.env.GITHUB_ACTIONS,
   preserveOutput: live ? 'never' : 'failures-only',
   testMatch: live ? 'icloud.spec.ts' : '*.spec.ts',
   workers: live ? 1 : 2,

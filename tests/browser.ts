@@ -74,44 +74,33 @@ export async function initializeExtension(
     recursive: true,
     filter: (source) => basename(source) !== '_metadata',
   });
-  const id = await loadUnpacked(context, path);
-  const origin = 'chrome-extension://' + id + '/';
-  const worker =
-    context.serviceWorkers().find((w) => w.url().startsWith(origin)) ||
-    (await context.waitForEvent('serviceworker', {
-      predicate: (w) => w.url().startsWith(origin),
-      timeout: 10000,
-    }));
-  const findGuide = () =>
-    context.pages().find((page) => page.url() === origin + 'userguide.html');
-  await expect.poll(() => findGuide()?.url()).toBe(origin + 'userguide.html');
-  // Separate install listeners open the guide and initialize the session.
-  // A signed-out installation writes popupState and removes clientState.
+  const [guide, id] = await Promise.all([
+    context.waitForEvent('page'),
+    loadUnpacked(context, path),
+  ]);
+  await expect(guide).toHaveURL(`chrome-extension://${id}/userguide.html`);
+
+  // Chrome opens the guide and initializes the session independently.
   await expect
     .poll(
       () =>
-        worker.evaluate(
-          async ({ startSignedOut, setupUrl }) => {
-            const state = await chrome.storage.local.get([
-              'popupState',
-              'clientState',
-            ]);
-            if (startSignedOut)
-              return state.popupState !== undefined && !state.clientState;
-            return state.clientState?.setupUrl === setupUrl;
-          },
-          { startSignedOut, setupUrl }
-        ),
-      {
-        timeout: 15000,
-        message: 'Waiting for the extension to persist its initial session',
-      }
+        guide.evaluate(async () => {
+          const { popupState, clientState } = await chrome.storage.local.get([
+            'popupState',
+            'clientState',
+          ]);
+          if (clientState) return clientState.setupUrl;
+          if (popupState !== undefined) return 'signed-out';
+        }),
+      { timeout: 15000 }
     )
-    .toBe(true);
-  await findGuide()?.close();
-  return worker.evaluate(() => {
-    const popup = chrome.runtime.getManifest().action?.default_popup;
-    if (!popup) throw new Error('Extension manifest has no popup');
-    return chrome.runtime.getURL(popup);
+    .toBe(startSignedOut ? 'signed-out' : setupUrl);
+
+  const popup = await guide.evaluate(() => {
+    const path = chrome.runtime.getManifest().action?.default_popup;
+    if (!path) throw new Error('Extension manifest has no popup');
+    return chrome.runtime.getURL(path);
   });
+  await guide.close();
+  return popup;
 }

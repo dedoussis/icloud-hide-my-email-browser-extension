@@ -1,5 +1,6 @@
 import { expect, type BrowserContext, type Page } from '@playwright/test';
 
+// Playwright can keep a stopped worker in serviceWorkers(). Check Chrome directly.
 export async function stopWorker(context: BrowserContext) {
   const browser = context.browser();
   if (!browser) throw new Error('Missing persistent Chrome browser');
