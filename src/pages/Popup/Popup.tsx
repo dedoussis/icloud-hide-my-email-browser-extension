@@ -83,7 +83,7 @@ const SignInInstructions = () => {
           </p>
         </div>
         <div
-          className="flex p-3 text-sm border text-gray-600 rounded-lg bg-gray-50"
+          className="flex p-3 text-sm border border-gray-200 text-gray-600 rounded-lg bg-gray-50"
           role="alert"
         >
           <FontAwesomeIcon icon={faInfoCircle} className="mr-2 mt-1" />
@@ -95,7 +95,7 @@ const SignInInstructions = () => {
         </div>
         {isFirefox && (
           <div
-            className="flex p-3 text-sm border text-gray-600 rounded-lg bg-gray-50"
+            className="flex p-3 text-sm border border-gray-200 text-gray-600 rounded-lg bg-gray-50"
             role="alert"
           >
             <FontAwesomeIcon icon={faFirefoxBrowser} className="mr-2 mt-1" />
@@ -118,7 +118,7 @@ const SignInInstructions = () => {
             href={userguideUrl}
             target="_blank"
             rel="noreferrer"
-            className="w-full justify-center text-white bg-sky-400 hover:bg-sky-500 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 text-center mr-2 inline-flex items-center"
+            className="w-full justify-center text-white bg-sky-400 hover:bg-sky-500 focus:ring-4 focus:outline-hidden focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 text-center mr-2 inline-flex items-center"
             aria-label="Help"
           >
             <FontAwesomeIcon icon={faQuestionCircle} className="mr-1" />
@@ -128,7 +128,7 @@ const SignInInstructions = () => {
             href="https://icloud.com"
             target="_blank"
             rel="noreferrer"
-            className="w-full justify-center text-white bg-sky-400 hover:bg-sky-500 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 text-center mr-2 inline-flex items-center"
+            className="w-full justify-center text-white bg-sky-400 hover:bg-sky-500 focus:ring-4 focus:outline-hidden focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 text-center mr-2 inline-flex items-center"
             aria-label="Go to iCloud.com"
           >
             <FontAwesomeIcon icon={faExternalLink} className="mr-1" /> Go to
@@ -150,7 +150,7 @@ const ReservationResult = (props: { hme: HmeEmail }) => {
   };
 
   const btnClassName =
-    'focus:outline-none text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 block w-full';
+    'focus:outline-hidden text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 block w-full';
 
   return (
     <div
@@ -335,7 +335,7 @@ const HmeGenerator = (props: {
     isEmailRefreshSubmitting || hmeEmail == reservedHme?.hme;
 
   const reservationFormInputClassName =
-    'appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-400 text-gray-900 focus:outline-none focus:border-sky-400 focus:z-10 sm:text-sm';
+    'appearance-none bg-[revert] rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder:text-gray-400 text-gray-900 focus:outline-hidden focus:border-sky-400 focus:z-10 sm:text-sm';
 
   return (
     <TitledComponent
@@ -347,7 +347,7 @@ const HmeGenerator = (props: {
           <span className="text-2xl">
             <button className="mr-2" onClick={onEmailRefreshClick}>
               <FontAwesomeIcon
-                className="text-sky-400 hover:text-sky-500 align-text-bottom"
+                className="text-sky-400 hover:text-sky-500 align-text-bottom!"
                 icon={faRefresh}
                 spin={isEmailRefreshSubmitting}
               />
@@ -362,7 +362,7 @@ const HmeGenerator = (props: {
       </div>
       {hmeEmail && (
         <div className="space-y-3">
-          <hr />
+          <hr className="border-gray-200" />
           <form
             className={`space-y-3 ${
               isReservationFormDisabled ? 'opacity-70' : ''
@@ -408,7 +408,7 @@ const HmeGenerator = (props: {
           {reservedHme && <ReservationResult hme={reservedHme} />}
         </div>
       )}
-      <hr />
+      <hr className="border-gray-200" />
       <div className="grid grid-cols-2">
         <div>
           <FooterButton
@@ -476,7 +476,7 @@ const HmeDetails = (props: {
   };
 
   const btnClassName =
-    'w-full justify-center text-white focus:ring-4 focus:outline-none font-medium rounded-lg px-2 py-3 text-center inline-flex items-center';
+    'w-full justify-center text-white focus:ring-4 focus:outline-hidden font-medium rounded-lg px-2 py-3 text-center inline-flex items-center';
   const labelClassName = 'font-bold';
   const valueClassName = 'text-gray-500 truncate';
 
@@ -642,7 +642,7 @@ const HmeManager = (props: {
         </div>
         <input
           type="search"
-          className="pl-9 p-2 w-full rounded placeholder-gray-400 border border-gray-200 focus:outline-none focus:border-sky-400"
+          className="pl-9 p-2 bg-white w-full rounded-sm placeholder:text-gray-400 border border-gray-200 focus:outline-hidden focus:border-sky-400"
           placeholder="Search"
           aria-label="Search through your HideMyEmail addresses"
           onChange={(e) => {
@@ -654,7 +654,7 @@ const HmeManager = (props: {
     );
 
     const btnBaseClassName =
-      'p-2 w-full text-left border-b last:border-b-0 cursor-pointer truncate focus:outline-sky-400';
+      'p-2 w-full text-left border-b border-gray-200 last:border-b-0 cursor-pointer truncate focus:outline-sky-400';
     const btnClassName = `${btnBaseClassName} hover:bg-gray-100`;
     const selectedBtnClassName = `${btnBaseClassName} text-white bg-sky-400 font-medium`;
 
@@ -678,7 +678,7 @@ const HmeManager = (props: {
     ));
 
     const noSearchResult = (
-      <div className="p-3 break-words text-center text-gray-400">
+      <div className="p-3 wrap-break-word text-center text-gray-400">
         No results for &quot;{searchPrompt}&quot;
       </div>
     );
@@ -686,7 +686,9 @@ const HmeManager = (props: {
     return (
       <div className="grid grid-cols-2" style={{ height: 398 }}>
         <div className="overflow-y-auto text-sm rounded-l-md border border-gray-200">
-          <div className="sticky top-0 border-b">{searchBox}</div>
+          <div className="sticky top-0 border-b border-gray-200">
+            {searchBox}
+          </div>
           {hmeEmails.length === 0 && searchPrompt ? noSearchResult : labelList}
         </div>
         <div className="overflow-y-auto p-2 rounded-r-md border border-l-0 border-gray-200">
@@ -732,7 +734,7 @@ const HmeManager = (props: {
       subtitle="Manage your HideMyEmail addresses"
     >
       {resolveMainChildComponent()}
-      <hr />
+      <hr className="border-gray-200" />
       <div className="grid grid-cols-2">
         <div>
           <FooterButton

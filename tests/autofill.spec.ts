@@ -7,6 +7,8 @@ test('autofill reserves the suggestion and notifies the website', async ({
   extension,
 }) => {
   const { website, account } = extension;
+  // A site can customize Tailwind spacing without resizing our button.
+  await website.addStyleTag({ content: ':root { --spacing: 8px; }' });
   const field = website.getByLabel('Email');
   await field.click();
   const button = website.getByRole('button', { name: suggestion });
@@ -137,10 +139,15 @@ for (const { name, flag, message } of failures) {
   );
 }
 
-test('injected CSS leaves the host button cursor alone', async ({
-  extension,
-}) => {
+test('injected CSS preserves host page styles', async ({ extension }) => {
   const { website } = extension;
+  await website.addStyleTag({
+    content: `
+      :root { --tw-font-weight: 700; }
+      label { font-weight: var(--tw-font-weight, 400); }
+    `,
+  });
+  await expect(website.locator('label')).toHaveCSS('font-weight', '700');
   await appendToForm(website, '<button type="button">Register</button>');
   await website.getByLabel('Email').click();
   await expect(website.getByRole('button', { name: suggestion })).toBeVisible();

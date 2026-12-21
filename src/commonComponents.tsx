@@ -25,7 +25,7 @@ export const LoadingButton = (
   const { loading, disabled, ...btnHtmlAttrs } = props;
 
   const defaultClassName =
-    'w-full justify-center text-white bg-sky-400 hover:bg-sky-500 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 text-center mr-2 inline-flex items-center';
+    'w-full justify-center text-white bg-sky-400 hover:bg-sky-500 focus:ring-4 focus:outline-hidden focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 text-center mr-2 inline-flex items-center';
 
   const diabledClassName =
     'w-full justify-center text-white bg-gray-400 font-medium rounded-lg px-5 py-2.5 text-center mr-2 inline-flex items-center';
@@ -69,7 +69,7 @@ export const TitledComponent = (props: {
         <h1 className="text-3xl font-bold text-gray-900">{props.title}</h1>
         <h2 className="font-medium text-gray-400">{props.subtitle}</h2>
       </div>
-      <hr />
+      <hr className="border-gray-200" />
       {props.children}
     </div>
   );

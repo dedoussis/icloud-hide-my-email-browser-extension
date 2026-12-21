@@ -37,9 +37,9 @@ const applyFirefoxManifestTransformations = (manifest) => {
       browser_specific_settings: {
         gecko: {
           id: '{5f2806a5-f66d-40c6-8fb2-6018753b5626}',
-          // Minimum version of Firefox that supports declarativeNetRequest:
-          // https://blog.mozilla.org/addons/2023/05/17/declarativenetrequest-available-in-firefox/
-          strict_min_version: '113.0',
+          // Minimum Firefox version supported by Tailwind CSS v4.
+          // https://tailwindcss.com/docs/compatibility
+          strict_min_version: '128.0',
         },
       },
     },
@@ -67,26 +67,8 @@ const options = {
   module: {
     rules: [
       {
-        // look for .css or .scss files
-        test: /\.(css|scss)$/,
-        // in the `src` directory
-        use: [
-          {
-            loader: MiniCssExtractPlugin.loader,
-          },
-          {
-            loader: 'css-loader',
-          },
-          {
-            loader: 'postcss-loader',
-          },
-          {
-            loader: 'sass-loader',
-            options: {
-              sourceMap: true,
-            },
-          },
-        ],
+        test: /\.css$/,
+        use: [MiniCssExtractPlugin.loader, 'css-loader', 'postcss-loader'],
       },
       {
         test: new RegExp('.(' + fileExtensions.join('|') + ')$'),
