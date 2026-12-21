@@ -8,6 +8,53 @@ const refresh = (page: Page) =>
 const submit = (page: Page) =>
   page.getByRole('button', { name: 'Use', exact: true });
 
+test('generator defaults to the active website', async ({ extension }) => {
+  const popup = await extension.openPopup();
+  await expect(popup.getByLabel('Label')).toHaveValue('shop.test');
+  await expect(popup.getByText(suggestion)).toBeVisible();
+  await expect(popup.getByText('Forward to: owner@example.test')).toBeVisible();
+  await expect.soft(popup.locator('body')).toHaveScreenshot('generator.png');
+});
+
+test('reserve an alias and retrieve its note in Manage emails', async ({
+  extension,
+}) => {
+  const popup = await extension.openPopup();
+  await expect(popup.getByLabel('Label')).toHaveValue('shop.test');
+  await popup.getByLabel('Label').fill('Shopping');
+  await popup.getByLabel('Note').fill('Receipts');
+  await submit(popup).click();
+  await expect(popup.getByRole('alert')).toContainText(
+    suggestion + ' has successfully been reserved!'
+  );
+  await expect.soft(popup.locator('body')).toHaveScreenshot('reserved.png');
+  await popup.getByText('Manage emails').click();
+  await popup.getByRole('button', { name: 'Shopping' }).click();
+  await expect(popup.getByText('Receipts')).toBeVisible();
+  await expect(popup.getByText(suggestion)).toBeVisible();
+});
+
+test('a failed reservation preserves the form for retry', async ({
+  extension,
+}) => {
+  extension.account.rejectReservation = true;
+  const popup = await extension.openPopup();
+  await expect(popup.getByLabel('Label')).toHaveValue('shop.test');
+  await popup.getByLabel('Note').fill('Keep this note');
+  await submit(popup).click();
+  await expect(popup.getByText(/Address unavailable/)).toBeVisible();
+  await expect(popup.getByLabel('Note')).toHaveValue('Keep this note');
+  await expect
+    .soft(popup.locator('body'))
+    .toHaveScreenshot('reservation-error.png');
+  extension.account.rejectReservation = false;
+  await submit(popup).click();
+  await expect(popup.getByRole('alert')).toContainText(
+    'successfully been reserved'
+  );
+  expect(extension.account.emails.at(-1)?.note).toBe('Keep this note');
+});
+
 test('refresh replaces a suggestion and uses the active tab hostname', async ({
   extension,
 }) => {

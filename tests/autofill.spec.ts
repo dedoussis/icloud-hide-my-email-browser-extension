@@ -3,6 +3,24 @@ import { expect } from '@playwright/test';
 import { appendToForm, test, openManager } from './extension';
 import { suggestion } from './mock';
 
+test('autofill reserves the suggestion and notifies the website', async ({
+  extension,
+}) => {
+  const { website, account } = extension;
+  const field = website.getByLabel('Email');
+  await field.click();
+  const button = website.getByRole('button', { name: suggestion });
+  await expect(button).toBeEnabled();
+  await expect.soft(website.locator('form')).toHaveScreenshot('autofill.png');
+  await button.click();
+  await expect(field).toHaveValue(suggestion);
+  await expect(button).toHaveCount(0);
+  expect(await website.evaluate('window.events')).toEqual(['input', 'change']);
+  expect(account.emails).toContainEqual(
+    expect.objectContaining({ hme: suggestion, label: 'shop.test' })
+  );
+});
+
 test('show a disabled loading button, then a suggestion that disappears on blur', async ({
   extension,
 }) => {
@@ -135,6 +153,30 @@ test('injected CSS leaves the host button cursor alone', async ({
 
 test.describe('context menu autofill', () => {
   useContextMenu();
+
+  test('turning the context menu off and on controls whether it fills an email', async ({
+    extension,
+    menuDisplay,
+  }) => {
+    const { website, account } = extension;
+    await menuOnly(extension);
+    const options = await extension.openOptions();
+    const menu = options.getByLabel('Context Menu');
+    const field = website.getByLabel('Email');
+
+    await menu.uncheck();
+    await selectMenu(field, menuDisplay);
+    await options.bringToFront();
+    await expect(field).toHaveValue('');
+    expect(account.generated).toBe(0);
+    expect(account.reservations).toBe(0);
+
+    await menu.check();
+    await selectMenu(field, menuDisplay);
+    await expect(field).toHaveValue(suggestion);
+    expect(account.generated).toBe(1);
+    expect(account.reservations).toBe(1);
+  });
 
   test('fills only the right-clicked field, notifies the site and copies the alias', async ({
     extension,

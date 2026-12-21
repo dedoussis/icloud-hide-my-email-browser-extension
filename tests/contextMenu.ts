@@ -43,7 +43,8 @@ export async function selectMenu(field: Locator, display?: string) {
   await field.click({ button: 'right' });
   await expect.poll(() => windows().some((id) => !before.has(id))).toBe(true);
   // The unique G mnemonic immediately activates Generate and reserve.
-  xdo('key', 'g');
+  // Escape dismisses the native menu when the extension item is hidden.
+  xdo('key', 'g', 'Escape');
 }
 
 export function useContextMenu() {

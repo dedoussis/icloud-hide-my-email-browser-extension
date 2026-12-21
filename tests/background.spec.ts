@@ -9,6 +9,19 @@ const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name });
 const second = 'violet@example.test';
 
+test('expired session shows sign-in instructions', async ({ extension }) => {
+  extension.account.expired = true;
+  const popup = await extension.openPopup();
+  await expect(
+    popup.getByText('Sign in to iCloud', { exact: true })
+  ).toBeVisible();
+  await expect(popup.getByRole('link', { name: 'Help' })).toHaveAttribute(
+    'href',
+    /userguide.html$/
+  );
+  await expect.soft(popup.locator('body')).toHaveScreenshot('signed-out.png');
+});
+
 test.describe('signed-out installation', () => {
   test.use({ startSignedOut: true });
   test('an existing form works after signing in on iCloud', async ({
@@ -101,17 +114,6 @@ test('expiry between generation and reservation leaves the field empty and allow
   await button(website, suggestion).click();
   await expect(email(website)).toHaveValue(suggestion);
   expect(account.emails).toHaveLength(3);
-});
-
-test('an email field wakes a stopped extension worker', async ({
-  extension,
-  context,
-}) => {
-  await stopWorker(context);
-  await extension.website.getByLabel('Email').click();
-  await expect(
-    extension.website.getByRole('button', { name: suggestion })
-  ).toBeEnabled();
 });
 
 test('worker can restart before generation and again before reservation', async ({

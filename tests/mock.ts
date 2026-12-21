@@ -30,6 +30,7 @@ export class MockAccount {
     alias('books@example.test', 'Bookshop', 'Reading', 1),
     alias('train@example.test', 'Travel', 'Tickets', 2),
   ];
+  private nextId = this.emails.length + 1;
   selected = forwardTo;
   expired = false;
   rejectLogin = false;
@@ -125,7 +126,7 @@ export class MockAccount {
         const { hme, label, note } = request.postDataJSON();
         if (!hme || !label || this.emails.some((email) => email.hme === hme))
           break;
-        const saved = alias(hme, label, note, this.emails.length + 1);
+        const saved = alias(hme, label, note, this.nextId++);
         saved.forwardToEmail = this.selected;
         this.emails.push(saved);
         return success({ hme: saved });

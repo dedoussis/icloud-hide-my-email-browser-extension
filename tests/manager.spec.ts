@@ -1,6 +1,23 @@
 import { expect } from '@playwright/test';
 import { openManager, test } from './extension';
 
+test('search filters saved aliases and handles no matches', async ({
+  extension,
+}) => {
+  const popup = await openManager(extension);
+  const search = popup.getByRole('searchbox');
+  await expect(popup.getByRole('button', { name: 'Travel' })).toBeVisible();
+  await search.fill('Bookshop');
+  await expect(popup.getByText('books@example.test')).toBeVisible();
+  await expect(popup.getByRole('button', { name: 'Travel' })).toHaveCount(0);
+  await expect.soft(popup.locator('body')).toHaveScreenshot('search.png');
+  await search.fill('zzzzzzz');
+  await expect(popup.getByText(/No results for/)).toBeVisible();
+  await expect.soft(popup.locator('body')).toHaveScreenshot('no-results.png');
+  await search.clear();
+  await expect(popup.getByText('train@example.test')).toBeVisible();
+});
+
 test('the newest alias is selected first and search also matches addresses', async ({
   extension,
 }) => {
