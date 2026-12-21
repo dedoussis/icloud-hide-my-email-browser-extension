@@ -2,32 +2,46 @@ name: tests
 
 on:
   push:
-    branches:
-      - "*"
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
-  build:
+  chrome:
+    name: Chrome regression tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - name: Use Node.js 25.x
-        uses: actions/setup-node@v6
+      - uses: actions/checkout@v7.0.1
         with:
-          node-version: 25
-      - uses: actions/cache@v4
-        id: npm-cache
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
         with:
-          path: node_modules
-          key: ${{ runner.os }}-nodejs-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-nodejs-
-      - name: Install npm deps
-        if: steps.npm-cache.outputs.cache-hit != 'true'
-        run: npm ci
-      - name: Prettier formatting
-        run: npm run prettier:check
-      - name: Linting
-        run: npm run lint
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run prettier:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - uses: docker/setup-buildx-action@v4.4.1
+      - name: Build Chrome test image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          tags: hme-tests
+          load: true
+          cache-from: type=gha,scope=hme-tests
+          cache-to: type=gha,scope=hme-tests,ignore-error=true
+      - name: Run Chrome regression tests
+        run: |
+          docker run --rm --init --network none --shm-size=1g -e GITHUB_ACTIONS \
+            -u "$(id -u):$(id -g)" -v "$PWD:/repo" hme-tests npm test
+      - uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with:
+          name: chrome-playwright-report
+          path: tests/playwright-report/
+          retention-days: 7

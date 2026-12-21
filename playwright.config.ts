@@ -1,0 +1,34 @@
+import { defineConfig } from '@playwright/test';
+
+// Playwright 1.56 requires this to route requests from Manifest V3 workers.
+process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
+const live = process.env.HME_LIVE;
+if (
+  live &&
+  (process.env.CI ||
+    process.env.GITHUB_ACTIONS ||
+    live !== '1' ||
+    process.env.npm_lifecycle_event !== 'test:live')
+) {
+  throw new Error('Run npm run test:live on a trusted machine outside CI.');
+}
+if (live) process.env.PLAYWRIGHT_NO_COPY_PROMPT = '1';
+export default defineConfig({
+  testDir: 'tests',
+  forbidOnly: !!process.env.GITHUB_ACTIONS,
+  preserveOutput: live ? 'never' : 'failures-only',
+  testMatch: live ? 'icloud.spec.ts' : '*.spec.ts',
+  workers: live ? 1 : 2,
+  retries: 0,
+  outputDir: live ? 'tests/test-results/live' : 'tests/test-results',
+  use: { trace: live ? 'off' : 'retain-on-failure' },
+  snapshotPathTemplate: '{testDir}/snapshots/{arg}{ext}',
+  updateSnapshots: 'none',
+  expect: { toHaveScreenshot: { threshold: 0, maxDiffPixels: 8 } },
+  reporter: live
+    ? [['line']]
+    : [
+        [process.env.GITHUB_ACTIONS ? 'github' : 'list'],
+        ['html', { open: 'never', outputFolder: 'tests/playwright-report' }],
+      ],
+});

@@ -1,6 +1,10 @@
 {
   "root": true,
-  "ignorePatterns": ["build/**"],
+  "ignorePatterns": [
+    "build/**",
+    "tests/playwright-report/**",
+    "tests/test-results/**"
+  ],
   "extends": ["eslint:recommended"],
   "env": {
     "node": true

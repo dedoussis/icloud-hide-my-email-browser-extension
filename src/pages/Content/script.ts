@@ -184,9 +184,7 @@ export default async function main(): Promise<void> {
             const [{ inputElement, buttonSupport }] =
               autofillableInputElements.splice(foundIndex, 1);
 
-            if (buttonSupport) {
-              removeButtonSupport(inputElement, buttonSupport);
-            }
+            buttonSupport && removeButtonSupport(inputElement, buttonSupport);
           }
         });
       });
@@ -208,9 +206,7 @@ export default async function main(): Promise<void> {
         autofillableInputElements.forEach(({ inputElement, buttonSupport }) => {
           inputElement.value = message.data as string;
           inputElement.dispatchEvent(new Event('input', { bubbles: true }));
-          if (buttonSupport) {
-            removeButtonSupport(inputElement, buttonSupport);
-          }
+          buttonSupport && removeButtonSupport(inputElement, buttonSupport);
         });
         break;
       case MessageType.GenerateResponse:
@@ -268,9 +264,7 @@ export default async function main(): Promise<void> {
           inputElement.dispatchEvent(new Event('input', { bubbles: true }));
           inputElement.dispatchEvent(new Event('change', { bubbles: true }));
 
-          if (buttonSupport) {
-            removeButtonSupport(inputElement, buttonSupport);
-          }
+          buttonSupport && removeButtonSupport(inputElement, buttonSupport);
         }
         break;
       case MessageType.ActiveInputElementWrite:
@@ -286,19 +280,15 @@ export default async function main(): Promise<void> {
           activeElement.value = text;
           activeElement.dispatchEvent(new Event('input', { bubbles: true }));
           activeElement.dispatchEvent(new Event('change', { bubbles: true }));
-          if (copyToClipboard) {
-            navigator.clipboard.writeText(text);
-          }
+          copyToClipboard && navigator.clipboard.writeText(text);
 
           // Remove button if it exists. This should rarely happen as context menu
           // users are expected to have turned off button support.
           const found = autofillableInputElements.find((ael) =>
             ael.inputElement.isEqualNode(activeElement)
           );
-          const buttonSupport = found?.buttonSupport;
-          if (buttonSupport) {
-            removeButtonSupport(activeElement, buttonSupport);
-          }
+          found?.buttonSupport &&
+            removeButtonSupport(activeElement, found.buttonSupport);
         }
         break;
       default:
