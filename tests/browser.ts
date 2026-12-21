@@ -3,11 +3,7 @@ import { basename, resolve } from 'node:path';
 import { expect, test as base, type BrowserContext } from '@playwright/test';
 import { setupUrl } from './mock';
 
-const extensionDir = resolve(
-  __dirname,
-  process.env.EXTENSION_DIR || '../build'
-);
-
+const extensionDir = resolve(__dirname, '../build');
 const executablePath = process.env.CHROME_PATH;
 
 export const test = base.extend<{

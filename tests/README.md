@@ -4,33 +4,28 @@ Playwright runs the unpacked extension in Chrome with a fresh profile and mock i
 
 ## Setup
 
-Use Node 18 (`.nvmrc`), npm, Bash, Git, tar and Docker with BuildKit. On Windows, use WSL. Docker must support Linux amd64 containers, including emulation on ARM.
+Use Node 18 (`.nvmrc`), npm, Bash and Docker with BuildKit. On Windows, use WSL. Docker must support Linux amd64 containers, including emulation on ARM.
 
 The [Dockerfile](../Dockerfile) supplies Chrome Stable, fonts, Xvfb and xdotool. Playwright comes from the project lockfile. The offline suite runs without network access, including the native context menu tests.
 
-## First run
+## Running tests
 
-Stop the dev server. From the repository root, run the same comparison as CI. Building both extensions and the image requires internet access and Git history containing `c63890f`.
-
-```sh
-npm ci
-npm run build
-npm run build:baseline
-npm run compare
-```
-
-`compare` renders 26 reference screenshots from 1.2.9 in `tests/.baseline/screenshots/`, then tests your build against them. Rerun it when the image or screenshot tests change. To update Chrome, change `CHROME_VERSION` in the Dockerfile.
-
-## Iterating
+Stop the dev server. Run `npm ci` once from the repository root, then rebuild and test after each change.
 
 ```sh
-npm run build && npm test       # Reuse local references
+npm run build && npm test
 npm test -- background.spec.ts contentScript.spec.ts
 npm test -- -g autofill
-npm test -- --ignore-snapshots  # No baseline needed
+npm test -- --ignore-snapshots  # Skip visual checks
 npm run typecheck
 npx playwright show-report tests/playwright-report
 ```
+
+## Visual changes
+
+`npm test` compares the current build against [committed screenshots](snapshots/) originally captured from 1.2.9 (`c63890f`). Missing or changed screenshots fail the test.
+
+After an intentional UI change, rebuild and run `npm run test:update` to update the references. Limit updates to a spec with `npm run test:update -- manager.spec.ts`. Review the PNG changes and commit them with the UI change.
 
 ## Known bugs
 

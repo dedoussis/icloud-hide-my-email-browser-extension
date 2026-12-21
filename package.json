@@ -19,10 +19,8 @@
     "prettier": "prettier --write '**/*.{js,jsx,ts,tsx,json,css,scss,md,eslintrc}'",
     "prettier:check": "prettier --check '**/*.{js,jsx,ts,tsx,json,css,scss,md,eslintrc}'",
     "test": "bash tests/docker.sh node_modules/.bin/playwright test",
-    "build:baseline": "bash tests/build-baseline.sh",
-    "test:baseline": "bash tests/docker.sh env EXTENSION_DIR=.baseline/build node_modules/.bin/playwright test",
+    "test:update": "npm test -- --update-snapshots=changed",
     "typecheck": "tsc --noEmit --strict --target es2022 --module commonjs --skipLibCheck playwright.config.ts tests/*.ts",
-    "compare": "bash tests/docker.sh bash tests/compare.sh",
     "test:live": "HME_LIVE=1 playwright test"
   },
   "dependencies": {
