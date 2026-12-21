@@ -1,6 +1,16 @@
 # Chrome regression tests
 
-Playwright runs the unpacked extension in Chrome with a fresh profile and mock iCloud account for each test.
+## How the suite works
+
+```text
+Playwright → Chrome with the unpacked extension
+                ├─ npm test          → Mock iCloud API (default and CI)
+                └─ npm run test:live → Real iCloud API (manual only)
+```
+
+- Exercise user flows through the popup, settings, web forms and native context menu. Check what the user and the website see.
+- Start each test with a fresh Chrome profile. Give each offline test its own mock account so failures and delays are repeatable.
+- Pair behavior checks with [screenshots](snapshots/) of key UI states to catch visual regressions.
 
 ## Setup
 
