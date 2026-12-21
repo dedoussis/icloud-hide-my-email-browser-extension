@@ -1,7 +1,8 @@
 @import 'tailwindcss/theme.css' theme(inline);
 
 .d1691f0f-b8f0-495e-9ffb-fe4e6f84b518-button {
-  @apply bg-sky-400 text-white w-full rounded-sm p-2 my-1 font-sans font-medium;
+  @apply bg-sky-400 text-white w-full rounded-sm p-2 my-1 font-sans;
+  font-weight: --theme(--font-weight-medium);
 }
 
 .d1691f0f-b8f0-495e-9ffb-fe4e6f84b518-hover-button {
