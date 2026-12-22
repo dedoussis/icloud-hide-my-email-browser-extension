@@ -69,7 +69,6 @@ const makeButtonSupport = (
   inputElement: HTMLInputElement
 ): AutofillableInputElement['buttonSupport'] => {
   const btnElement = document.createElement('button');
-  // getRandomValues also works on plain HTTP pages.
   const btnElementId = crypto.getRandomValues(new Uint32Array(4)).join('-');
   btnElement.setAttribute('id', btnElementId);
   btnElement.setAttribute('type', 'button');
