@@ -4,7 +4,6 @@ import {
   Message,
   MessageType,
   ReservationRequestData,
-  ReservationResponseData,
 } from '../../messages';
 import './index.css';
 import browser from 'webextension-polyfill';
@@ -23,128 +22,113 @@ const STYLE_CLASS_PREFIX = 'd1691f0f-b8f0-495e-9ffb-fe4e6f84b518';
 const className = (shortName: string): string =>
   `${STYLE_CLASS_PREFIX}-${shortName}`;
 
-type AutofillableInputElement = {
-  inputElement: HTMLInputElement;
-  buttonSupport?: {
-    btnElement: HTMLButtonElement;
-    inputOnFocusCallback: (ev: FocusEvent) => void;
-    inputOnBlurCallback: (ev: FocusEvent) => void;
-    btnOnMousedownCallback: (ev: MouseEvent) => void;
-  };
+type InlineSuggestion = {
+  input: HTMLInputElement;
+  button: HTMLButtonElement;
+  elementId: string;
+  listeners: AbortController;
+  hme?: string;
+  pending?: { hme: string; value: string };
 };
 
-const disableButton = (
-  btn: HTMLButtonElement,
-  cursorClass: string,
-  copy: string
-): void => {
-  btn.innerHTML = copy;
-  btn.setAttribute('disabled', 'true');
-  btn.classList.remove(className('hover-button'));
-  btn.classList.forEach((name) => {
-    if (name.startsWith(className('cursor-'))) {
-      btn.classList.remove(name);
-    }
-  });
-  btn.classList.add(className(cursorClass));
-};
-
-const enableButton = (
-  btn: HTMLButtonElement,
-  cursorClass: string,
-  copy: string
-): void => {
-  btn.innerHTML = copy;
-  btn.removeAttribute('disabled');
-  btn.classList.add(className('hover-button'));
-  btn.classList.forEach((name) => {
-    if (name.startsWith(className('cursor-'))) {
-      btn.classList.remove(name);
-    }
-  });
-  btn.classList.add(className(cursorClass));
-};
-
-const makeButtonSupport = (
-  inputElement: HTMLInputElement
-): AutofillableInputElement['buttonSupport'] => {
-  const btnElement = document.createElement('button');
-  const btnElementId = crypto.getRandomValues(new Uint32Array(4)).join('-');
-  btnElement.setAttribute('id', btnElementId);
-  btnElement.setAttribute('type', 'button');
-  btnElement.classList.add(className('button'));
-
-  disableButton(btnElement, 'cursor-not-allowed', LOADING_COPY);
-
-  const inputOnFocusCallback = async () => {
-    disableButton(btnElement, 'cursor-progress', LOADING_COPY);
-    inputElement.parentNode?.insertBefore(btnElement, inputElement.nextSibling);
-
-    await browser.runtime.sendMessage({
-      type: MessageType.GenerateRequest,
-      data: btnElementId,
-    });
-  };
-
-  inputElement.addEventListener('focus', inputOnFocusCallback);
-
-  const inputOnBlurCallback = () => {
-    disableButton(btnElement, 'cursor-not-allowed', LOADING_COPY);
-    btnElement.remove();
-  };
-
-  inputElement.addEventListener('blur', inputOnBlurCallback);
-
-  const btnOnMousedownCallback = async (ev: MouseEvent) => {
-    ev.preventDefault();
-    const hme = btnElement.innerHTML;
-    disableButton(btnElement, 'cursor-progress', LOADING_COPY);
-    await browser.runtime.sendMessage({
-      type: MessageType.ReservationRequest,
-      data: { hme, label: window.location.host, elementId: btnElement.id },
-    } as Message<ReservationRequestData>);
-  };
-
-  btnElement.addEventListener('mousedown', btnOnMousedownCallback);
-
-  return {
-    btnElement,
-    inputOnFocusCallback,
-    inputOnBlurCallback,
-    btnOnMousedownCallback,
-  };
-};
-
-const removeButtonSupport = (
-  inputElement: HTMLInputElement,
-  buttonSupport: NonNullable<AutofillableInputElement['buttonSupport']>
-): void => {
-  const { btnElement, inputOnFocusCallback, inputOnBlurCallback } =
-    buttonSupport;
-  inputElement.removeEventListener('focus', inputOnFocusCallback);
-  inputElement.removeEventListener('blur', inputOnBlurCallback);
-  btnElement.remove();
+const setButton = (
+  button: HTMLButtonElement,
+  text: string,
+  state: 'loading' | 'ready' | 'error'
+) => {
+  button.textContent = text;
+  button.disabled = state !== 'ready';
+  button.classList.toggle(className('hover-button'), state === 'ready');
+  button.classList.toggle(className('cursor-pointer'), state === 'ready');
+  button.classList.toggle(className('cursor-progress'), state === 'loading');
+  button.classList.toggle(className('cursor-not-allowed'), state === 'error');
 };
 
 export default async function main(): Promise<void> {
+  const options = await getBrowserStorageValue('iCloudHmeOptions');
+  let active: InlineSuggestion | undefined;
+
+  const dismiss = () => {
+    active?.listeners.abort();
+    active?.button.remove();
+    active = undefined;
+  };
+
+  const reserve = async (event: MouseEvent) => {
+    if (!event.isTrusted || event.button !== 0 || !active?.hme) return;
+    const { button, input, elementId, hme } = active;
+    if (button.disabled) return;
+    event.preventDefault();
+
+    // Cancel if the page changed the suggestion or moved it away from its field.
+    if (
+      !input.isConnected ||
+      input.nextSibling !== button ||
+      button.textContent !== hme ||
+      (document.activeElement !== input && document.activeElement !== button)
+    ) {
+      dismiss();
+      return;
+    }
+
+    active.hme = undefined;
+    active.pending = { hme, value: input.value };
+    input.addEventListener('input', dismiss, {
+      signal: active.listeners.signal,
+    });
+    if (document.activeElement === button) input.focus({ preventScroll: true });
+    setButton(button, LOADING_COPY, 'loading');
+    await browser.runtime.sendMessage({
+      type: MessageType.ReservationRequest,
+      data: { hme, label: window.location.host, elementId },
+    } as Message<ReservationRequestData>);
+  };
+
+  const onFocus = async (event: FocusEvent) => {
+    const input = event.currentTarget;
+    if (!(input instanceof HTMLInputElement)) return;
+    if (document.activeElement !== input || active?.input === input) return;
+    dismiss();
+    const button = document.createElement('button');
+    const elementId = crypto.getRandomValues(new Uint32Array(4)).join('-');
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    active = { input, button, elementId, listeners };
+    button.type = 'button';
+    button.classList.add(className('button'));
+    setButton(button, LOADING_COPY, 'loading');
+    const onBlur = (e: FocusEvent) => {
+      if (e.relatedTarget !== input && e.relatedTarget !== button) dismiss();
+    };
+    input.addEventListener('blur', onBlur, { signal });
+    button.addEventListener('blur', onBlur, { signal });
+    button.addEventListener('mousedown', (e) => e.preventDefault(), { signal });
+    button.addEventListener('click', reserve, { signal });
+    input.after(button);
+    await browser.runtime.sendMessage({
+      type: MessageType.GenerateRequest,
+      data: elementId,
+    });
+  };
+
+  const addButtonSupport = (input: HTMLInputElement) => {
+    if (options?.autofill.button !== false) {
+      input.addEventListener('focus', onFocus);
+    }
+    return input;
+  };
+
+  const removeButtonSupport = (input: HTMLInputElement) => {
+    if (active?.input === input) dismiss();
+    input.removeEventListener('focus', onFocus);
+  };
+
   const emailInputElements = document.querySelectorAll<HTMLInputElement>(
     EMAIL_INPUT_QUERY_STRING
   );
-
-  const options = await getBrowserStorageValue('iCloudHmeOptions');
-
-  const makeAutofillableInputElement = (
-    inputElement: HTMLInputElement
-  ): AutofillableInputElement => ({
-    inputElement,
-    buttonSupport:
-      options?.autofill.button === false
-        ? undefined
-        : makeButtonSupport(inputElement),
-  });
-
-  const autofillableInputElements = Array.from(emailInputElements).map(
-    makeAutofillableInputElement
+  const autofillableInputElements = Array.from(
+    emailInputElements,
+    addButtonSupport
   );
 
   const mutationCallback: MutationCallback = (mutations) => {
@@ -159,10 +143,10 @@ export default async function main(): Promise<void> {
         );
         addedElements.forEach((el) => {
           const elementExists = autofillableInputElements.some((item) =>
-            el.isEqualNode(item.inputElement)
+            el.isEqualNode(item)
           );
           if (!elementExists) {
-            autofillableInputElements.push(makeAutofillableInputElement(el));
+            autofillableInputElements.push(addButtonSupport(el));
           }
         });
       });
@@ -172,20 +156,22 @@ export default async function main(): Promise<void> {
           return;
         }
 
+        if (
+          active &&
+          (node.contains(active.button) || node.contains(active.input))
+        ) {
+          dismiss();
+        }
         const removedElements = node.querySelectorAll<HTMLInputElement>(
           EMAIL_INPUT_QUERY_STRING
         );
         removedElements.forEach((el) => {
           const foundIndex = autofillableInputElements.findIndex((item) =>
-            el.isEqualNode(item.inputElement)
+            el.isEqualNode(item)
           );
           if (foundIndex !== -1) {
-            const [{ inputElement, buttonSupport }] =
-              autofillableInputElements.splice(foundIndex, 1);
-
-            if (buttonSupport) {
-              removeButtonSupport(inputElement, buttonSupport);
-            }
+            const [input] = autofillableInputElements.splice(foundIndex, 1);
+            removeButtonSupport(input);
           }
         });
       });
@@ -204,72 +190,44 @@ export default async function main(): Promise<void> {
 
     switch (message.type) {
       case MessageType.Autofill:
-        autofillableInputElements.forEach(({ inputElement, buttonSupport }) => {
+        autofillableInputElements.forEach((inputElement) => {
           inputElement.value = message.data as string;
           inputElement.dispatchEvent(new Event('input', { bubbles: true }));
-          if (buttonSupport) {
-            removeButtonSupport(inputElement, buttonSupport);
-          }
+          removeButtonSupport(inputElement);
         });
         break;
       case MessageType.GenerateResponse:
+      case MessageType.ReservationResponse:
         {
           const { hme, elementId, error } =
             message.data as GenerationResponseData;
-
-          const element = document.getElementById(elementId);
-
-          if (!element || !(element instanceof HTMLButtonElement)) {
+          if (!active || active.elementId !== elementId) break;
+          const { input, button, pending } = active;
+          if (message.type === MessageType.GenerateResponse && pending) break;
+          if (!input.isConnected || input.nextSibling !== button) {
+            dismiss();
             break;
           }
-
           if (error) {
-            disableButton(element, 'cursor-not-allowed', error);
+            setButton(button, error, 'error');
+            break;
+          }
+          if (!hme) break;
+
+          if (message.type === MessageType.GenerateResponse) {
+            active.hme = hme;
+            setButton(button, hme, 'ready');
             break;
           }
 
-          if (!hme) {
+          if (pending?.hme !== hme || input.value !== pending.value) {
+            dismiss();
             break;
           }
-
-          enableButton(element, 'cursor-pointer', hme);
-        }
-        break;
-      case MessageType.ReservationResponse:
-        {
-          const { hme, error, elementId } =
-            message.data as ReservationResponseData;
-
-          const btnElement = document.getElementById(elementId);
-
-          if (!btnElement || !(btnElement instanceof HTMLButtonElement)) {
-            break;
-          }
-
-          if (error) {
-            disableButton(btnElement, 'cursor-not-allowed', error);
-            break;
-          }
-
-          if (!hme) {
-            break;
-          }
-
-          const found = autofillableInputElements.find(
-            (ael) => ael.buttonSupport?.btnElement.id === btnElement.id
-          );
-          if (!found) {
-            break;
-          }
-
-          const { inputElement, buttonSupport } = found;
-          inputElement.value = hme;
-          inputElement.dispatchEvent(new Event('input', { bubbles: true }));
-          inputElement.dispatchEvent(new Event('change', { bubbles: true }));
-
-          if (buttonSupport) {
-            removeButtonSupport(inputElement, buttonSupport);
-          }
+          removeButtonSupport(input);
+          input.value = hme;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.dispatchEvent(new Event('change', { bubbles: true }));
         }
         break;
       case MessageType.ActiveInputElementWrite:
@@ -289,15 +247,7 @@ export default async function main(): Promise<void> {
             navigator.clipboard.writeText(text);
           }
 
-          // Remove button if it exists. This should rarely happen as context menu
-          // users are expected to have turned off button support.
-          const found = autofillableInputElements.find((ael) =>
-            ael.inputElement.isEqualNode(activeElement)
-          );
-          const buttonSupport = found?.buttonSupport;
-          if (buttonSupport) {
-            removeButtonSupport(activeElement, buttonSupport);
-          }
+          removeButtonSupport(activeElement);
         }
         break;
       default:

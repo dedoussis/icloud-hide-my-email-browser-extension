@@ -47,11 +47,10 @@ After an intentional UI change, rebuild and run `npm run test:update` in Docker 
 
 ## Known bugs
 
-Eight tests named `known bug:` check the current behavior directly. Run `npm test -- -g "known bug:"` to see them.
+Seven tests named `known bug:` check the current behavior directly. Run `npm test -- -g "known bug:"` to see them.
 
 - A failed web logout clears the session.
 - Switching tabs redirects the generation or reservation response to the wrong tab.
-- Refocusing can let an older suggestion overwrite a newer one.
 - Changing focus during a context-menu reservation can overwrite another field.
 - Autofill can break after inserting an input, removing an identical sibling or replacing a form with an identical copy.
 

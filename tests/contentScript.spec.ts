@@ -9,6 +9,85 @@ const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name });
 const second = 'violet@example.test';
 
+test('only a user click can reserve the displayed suggestion', async ({
+  extension,
+}) => {
+  const { website, account } = extension;
+  await email(website).click();
+  const offer = button(website, suggestion);
+  await offer.dispatchEvent('mousedown');
+  await offer.dispatchEvent('click');
+  await offer.click({ button: 'middle' });
+  await expect(offer).toBeEnabled();
+  expect(account.reservations).toBe(0);
+
+  await offer.click();
+  await expect(email(website)).toHaveValue(suggestion);
+  expect(account.reservations).toBe(1);
+});
+
+test('changing the displayed address cancels confirmation', async ({
+  extension,
+}) => {
+  const { website, account } = extension;
+  await email(website).click();
+  await button(website, suggestion).evaluate((b, text) => {
+    b.textContent = text;
+  }, second);
+  await button(website, second).click();
+  await expect(website.getByRole('button')).toHaveCount(0);
+  await expect(email(website)).toHaveValue('');
+  expect(account.reservations).toBe(0);
+});
+
+test('keyboard confirmation reserves the suggestion once', async ({
+  extension,
+}) => {
+  const { website, account } = extension;
+  await email(website).click();
+  await expect(button(website, suggestion)).toBeEnabled();
+  await website.keyboard.press('Tab');
+  await expect(button(website, suggestion)).toBeFocused();
+  await website.keyboard.press('Enter');
+  await expect(email(website)).toHaveValue(suggestion);
+  expect(account.reservations).toBe(1);
+});
+
+test('a pending suggestion cannot be confirmed twice', async ({
+  extension,
+}) => {
+  const { website, account } = extension;
+  account.pauseNext('reservation');
+  await email(website).click();
+  await button(website, suggestion).click();
+  await expect.poll(() => account.reservations).toBe(1);
+  const loading = button(website, /Loading/);
+  await expect(loading).toBeDisabled();
+  await loading.evaluate((b, text) => {
+    b.removeAttribute('disabled');
+    b.textContent = text;
+  }, suggestion);
+  await button(website, suggestion).click();
+  account.resume();
+  await expect(email(website)).toHaveValue(suggestion);
+  expect(account.reservations).toBe(1);
+});
+
+test('a pending reservation preserves a manual edit', async ({ extension }) => {
+  const { website, account } = extension;
+  const received = await countMessages(website);
+  account.pauseNext('reservation');
+  await email(website).click();
+  await button(website, suggestion).click();
+  await expect.poll(() => account.reservations).toBe(1);
+  await email(website).fill('manual@example.test');
+  account.resume();
+  await expect.poll(received).toBe(2);
+  await expect(email(website)).toHaveValue('manual@example.test');
+  await expect(website.getByRole('button')).toHaveCount(0);
+  expect(account.emails.at(-1)?.hme).toBe(suggestion);
+});
+
 test('blurring before generation completes keeps the suggestion dismissed', async ({
   extension,
 }) => {
@@ -25,7 +104,7 @@ test('blurring before generation completes keeps the suggestion dismissed', asyn
   expect(account.reservations).toBe(0);
 });
 
-test('known bug: a late response replaces the newer suggestion after refocus', async ({
+test('refocusing keeps the newer suggestion when the first reply arrives last', async ({
   extension,
 }) => {
   const { website, account } = extension;
@@ -40,7 +119,9 @@ test('known bug: a late response replaces the newer suggestion after refocus', a
   account.resume();
   await expect.poll(received).toBe(2);
   await expect(website.getByRole('button')).toHaveCount(1);
-  await expect(button(website, suggestion)).toBeEnabled();
+  await button(website, second).click();
+  await expect(email(website)).toHaveValue(second);
+  expect(account.emails.at(-1)?.hme).toBe(second);
 });
 
 test('refocusing a filled input leaves the alias intact without another suggestion', async ({
