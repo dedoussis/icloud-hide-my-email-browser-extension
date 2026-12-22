@@ -12,6 +12,7 @@ import ICloudClient, {
   HmeEmail,
 } from '../../iCloudClient';
 import './Popup.css';
+import { copy } from './copy';
 import { useBrowserStorageState } from '../../hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -36,7 +37,6 @@ import {
   LoadingButton,
   Spinner,
   TitledComponent,
-  Link,
 } from '../../commonComponents';
 import { setBrowserStorageValue, Store } from '../../storage';
 
@@ -62,25 +62,11 @@ const SignInInstructions = () => {
   const userguideUrl = browser.runtime.getURL('userguide.html');
 
   return (
-    <TitledComponent title="Hide My Email" subtitle="Sign in to iCloud">
+    <TitledComponent title="Hide My Email" subtitle={copy.signInSubtitle}>
       <div className="space-y-4">
         <div className="text-sm space-y-2">
-          <p>
-            To use this extension, sign in to your iCloud account on{' '}
-            <Link
-              href="https://icloud.com"
-              className="font-semibold"
-              aria-label="Go to iCloud.com"
-            >
-              icloud.com
-            </Link>
-            .
-          </p>
-          <p>
-            Complete the full sign-in process, including{' '}
-            <span className="font-semibold">two-factor authentication</span> and{' '}
-            <span className="font-semibold">Trust This Browser</span>.
-          </p>
+          <p>{copy.signInIntro}</p>
+          <p>{copy.signInSteps}</p>
         </div>
         <div
           className="flex p-3 text-sm border border-gray-200 text-gray-600 rounded-lg bg-gray-50"
@@ -88,10 +74,7 @@ const SignInInstructions = () => {
         >
           <FontAwesomeIcon icon={faInfoCircle} className="mr-2 mt-1" />
           <span className="sr-only">Info</span>
-          <div>
-            <span className="font-semibold">Pro-tip:</span> Tick the{' '}
-            <span className="font-semibold">Keep me signed in</span> box
-          </div>
+          <div>{copy.signInTip}</div>
         </div>
         {isFirefox && (
           <div
@@ -100,17 +83,7 @@ const SignInInstructions = () => {
           >
             <FontAwesomeIcon icon={faFirefoxBrowser} className="mr-2 mt-1" />
             <span className="sr-only">Info</span>
-            <div>
-              If using{' '}
-              <Link
-                href="https://support.mozilla.org/en-US/kb/containers"
-                className="font-semibold"
-                aria-label="Firefox Multi-Account Containers docs"
-              >
-                Firefox Containers
-              </Link>
-              , sign in to iCloud from a tab outside of a container.
-            </div>
+            <div>{copy.firefoxContainers}</div>
           </div>
         )}
         <div className="grid grid-cols-2 gap-3">
@@ -119,10 +92,10 @@ const SignInInstructions = () => {
             target="_blank"
             rel="noreferrer"
             className="w-full justify-center text-white bg-sky-400 hover:bg-sky-500 focus:ring-4 focus:outline-hidden focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 text-center mr-2 inline-flex items-center"
-            aria-label="Help"
+            aria-label={copy.help}
           >
             <FontAwesomeIcon icon={faQuestionCircle} className="mr-1" />
-            Help
+            {copy.help}
           </a>
           <a
             href="https://icloud.com"
@@ -131,8 +104,8 @@ const SignInInstructions = () => {
             className="w-full justify-center text-white bg-sky-400 hover:bg-sky-500 focus:ring-4 focus:outline-hidden focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 text-center mr-2 inline-flex items-center"
             aria-label="Go to iCloud.com"
           >
-            <FontAwesomeIcon icon={faExternalLink} className="mr-1" /> Go to
-            icloud.com
+            <FontAwesomeIcon icon={faExternalLink} className="mr-1" />{' '}
+            {copy.goToICloud}
           </a>
         </div>
       </div>
@@ -158,7 +131,7 @@ const ReservationResult = (props: { hme: HmeEmail }) => {
       role="alert"
     >
       <p>
-        <strong>{props.hme.hme}</strong> has successfully been reserved!
+        <strong>{props.hme.hme}</strong> {copy.reserved}
       </p>
       <div className="grid grid-cols-2 gap-2">
         <button
@@ -167,7 +140,7 @@ const ReservationResult = (props: { hme: HmeEmail }) => {
           onClick={onCopyToClipboardClick}
         >
           <FontAwesomeIcon icon={faClipboard} className="mr-1" />
-          Copy to clipboard
+          {copy.copyToClipboard}
         </button>
         <button
           type="button"
@@ -175,7 +148,7 @@ const ReservationResult = (props: { hme: HmeEmail }) => {
           onClick={onAutofillClick}
         >
           <FontAwesomeIcon icon={faCheck} className="mr-1" />
-          Autofill
+          {copy.autofill}
         </button>
       </div>
     </div>
@@ -222,7 +195,7 @@ const SignOutButton = (props: {
         performDeauthSideEffects();
         props.callback('SIGN_OUT');
       }}
-      label="Sign out"
+      label={copy.signOut}
       icon={faSignOut}
     />
   );
@@ -340,7 +313,7 @@ const HmeGenerator = (props: {
   return (
     <TitledComponent
       title="Hide My Email"
-      subtitle={`Create an address for '${tabHost}'`}
+      subtitle={copy.createSubtitle(tabHost)}
     >
       <div className="text-center space-y-1">
         <div>
@@ -355,7 +328,10 @@ const HmeGenerator = (props: {
             {hmeEmail}
           </span>
           {fwdToEmail !== undefined && (
-            <p className="text-gray-400">Forward to: {fwdToEmail}</p>
+            <p className="text-gray-400">
+              {copy.forwardTo}
+              {fwdToEmail}
+            </p>
           )}
         </div>
         {hmeError && <ErrorMessage>{hmeError}</ErrorMessage>}
@@ -371,7 +347,7 @@ const HmeGenerator = (props: {
           >
             <div>
               <label htmlFor="label" className="block font-medium">
-                Label
+                {copy.label}
               </label>
               <input
                 id="label"
@@ -385,13 +361,13 @@ const HmeGenerator = (props: {
             </div>
             <div>
               <label htmlFor="note" className="block font-medium">
-                Note
+                {copy.note}
               </label>
               <textarea
                 id="note"
                 rows={1}
                 className={reservationFormInputClassName}
-                placeholder="Make a note (optional)"
+                placeholder={copy.notePlaceholder}
                 value={note || ''}
                 onChange={(e) => setNote(e.target.value)}
                 disabled={isReservationFormDisabled}
@@ -401,7 +377,7 @@ const HmeGenerator = (props: {
               loading={isUseSubmitting}
               disabled={isReservationFormDisabled}
             >
-              Use
+              {copy.use}
             </LoadingButton>
             {reserveError && <ErrorMessage>{reserveError}</ErrorMessage>}
           </form>
@@ -414,7 +390,7 @@ const HmeGenerator = (props: {
           <FooterButton
             onClick={() => props.callback('MANAGE')}
             icon={faList}
-            label="Manage emails"
+            label={copy.manage}
           />
         </div>
         <div className="text-right">
@@ -483,11 +459,11 @@ const HmeDetails = (props: {
   return (
     <div className="space-y-2">
       <div>
-        <p className={labelClassName}>Email</p>
+        <p className={labelClassName}>{copy.email}</p>
         <p title={props.hme.hme} className={valueClassName}>
           {props.hme.isActive || (
             <FontAwesomeIcon
-              title="Deactivated"
+              title={copy.deactivated}
               icon={faBan}
               className="text-red-500 mr-1"
             />
@@ -496,26 +472,26 @@ const HmeDetails = (props: {
         </p>
       </div>
       <div>
-        <p className={labelClassName}>Label</p>
+        <p className={labelClassName}>{copy.label}</p>
         <p title={props.hme.label} className={valueClassName}>
           {props.hme.label}
         </p>
       </div>
       <div>
-        <p className={labelClassName}>Forward To</p>
+        <p className={labelClassName}>{copy.forwardToLabel}</p>
         <p title={props.hme.forwardToEmail} className={valueClassName}>
           {props.hme.forwardToEmail}
         </p>
       </div>
       <div>
-        <p className={labelClassName}>Created at</p>
+        <p className={labelClassName}>{copy.createdAt}</p>
         <p className={valueClassName}>
           {new Date(props.hme.createTimestamp).toLocaleString()}
         </p>
       </div>
       {props.hme.note && (
         <div>
-          <p className={labelClassName}>Note</p>
+          <p className={labelClassName}>{copy.note}</p>
           <p title={props.hme.note} className={valueClassName}>
             {props.hme.note}
           </p>
@@ -524,21 +500,21 @@ const HmeDetails = (props: {
       {error && <ErrorMessage>{error}</ErrorMessage>}
       <div className="grid grid-cols-3 gap-2">
         <button
-          title="Copy"
+          title={copy.copy}
           className={`${btnClassName} bg-sky-400 hover:bg-sky-500 focus:ring-blue-300`}
           onClick={onCopyClick}
         >
           <FontAwesomeIcon icon={faClipboard} />
         </button>
         <button
-          title="Autofill"
+          title={copy.autofill}
           className={`${btnClassName} bg-sky-400 hover:bg-sky-500 focus:ring-blue-300`}
           onClick={onAutofillClick}
         >
           <FontAwesomeIcon icon={faCheck} />
         </button>
         <LoadingButton
-          title={props.hme.isActive ? 'Deactivate' : 'Reactivate'}
+          title={props.hme.isActive ? copy.deactivate : copy.reactivate}
           className={`${btnClassName} ${
             props.hme.isActive
               ? 'bg-red-500 hover:bg-red-600 focus:ring-red-300'
@@ -551,12 +527,12 @@ const HmeDetails = (props: {
         </LoadingButton>
         {!props.hme.isActive && (
           <LoadingButton
-            title="Delete"
+            title={copy.delete}
             className={`${btnClassName} bg-red-500 hover:bg-red-600 focus:ring-red-300 col-span-3`}
             onClick={onDeletionClick}
             loading={isDeleteSubmitting}
           >
-            <FontAwesomeIcon icon={faTrashAlt} className="mr-1" /> Delete
+            <FontAwesomeIcon icon={faTrashAlt} className="mr-1" /> {copy.delete}
           </LoadingButton>
         )}
       </div>
@@ -643,8 +619,8 @@ const HmeManager = (props: {
         <input
           type="search"
           className="pl-9 p-2 bg-white w-full rounded-sm placeholder:text-gray-400 border border-gray-200 focus:outline-hidden focus:border-sky-400"
-          placeholder="Search"
-          aria-label="Search through your HideMyEmail addresses"
+          placeholder={copy.search}
+          aria-label={copy.searchLabel}
           onChange={(e) => {
             setSearchPrompt(e.target.value);
             setSelectedHmeIdx(0);
@@ -669,7 +645,7 @@ const HmeManager = (props: {
         {hme.isActive ? (
           hme.label
         ) : (
-          <div title="Deactivated">
+          <div title={copy.deactivated}>
             <FontAwesomeIcon icon={faBan} className="text-red-500 mr-1" />
             {hme.label}
           </div>
@@ -679,7 +655,7 @@ const HmeManager = (props: {
 
     const noSearchResult = (
       <div className="p-3 wrap-break-word text-center text-gray-400">
-        No results for &quot;{searchPrompt}&quot;
+        {copy.noResults(searchPrompt || '')}
       </div>
     );
 
@@ -707,9 +683,7 @@ const HmeManager = (props: {
   };
 
   const emptyState = (
-    <div className="text-center text-lg text-gray-400">
-      There are no emails to list
-    </div>
+    <div className="text-center text-lg text-gray-400">{copy.noEmails}</div>
   );
 
   const resolveMainChildComponent = (): ReactNode => {
@@ -729,10 +703,7 @@ const HmeManager = (props: {
   };
 
   return (
-    <TitledComponent
-      title="Hide My Email"
-      subtitle="Manage your HideMyEmail addresses"
-    >
+    <TitledComponent title="Hide My Email" subtitle={copy.manageSubtitle}>
       {resolveMainChildComponent()}
       <hr className="border-gray-200" />
       <div className="grid grid-cols-2">
@@ -740,7 +711,7 @@ const HmeManager = (props: {
           <FooterButton
             onClick={() => props.callback('GENERATE')}
             icon={faPlus}
-            label="Generate new email"
+            label={copy.generate}
           />
         </div>
         <div className="text-right">
