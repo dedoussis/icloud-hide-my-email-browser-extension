@@ -6,7 +6,6 @@ import {
   ReservationRequestData,
   ReservationResponseData,
 } from '../../messages';
-import { v4 as uuidv4 } from 'uuid';
 import './index.css';
 import browser from 'webextension-polyfill';
 import { getBrowserStorageValue } from '../../storage';
@@ -70,7 +69,7 @@ const makeButtonSupport = (
   inputElement: HTMLInputElement
 ): AutofillableInputElement['buttonSupport'] => {
   const btnElement = document.createElement('button');
-  const btnElementId = uuidv4();
+  const btnElementId = crypto.getRandomValues(new Uint32Array(4)).join('-');
   btnElement.setAttribute('id', btnElementId);
   btnElement.setAttribute('type', 'button');
   btnElement.classList.add(className('button'));

@@ -23,6 +23,16 @@ test('autofill reserves the suggestion and notifies the website', async ({
   );
 });
 
+test('inline autofill works on a plain HTTP page', async ({ extension }) => {
+  const { website } = extension;
+  await website.goto('http://shop.test/');
+  expect(await website.evaluate(() => isSecureContext)).toBe(false);
+  const field = website.getByLabel('Email');
+  await field.click();
+  await website.getByRole('button', { name: suggestion }).click();
+  await expect(field).toHaveValue(suggestion);
+});
+
 test('show a disabled loading button, then a suggestion that disappears on blur', async ({
   extension,
 }) => {

@@ -28,7 +28,11 @@ export const test = base.extend<{
     context.on('weberror', (error) => errors.push(error.error().message));
     await context.route(/^https?:/, (route) => {
       const url = route.request().url();
-      if (url === 'https://shop.test/' || url === 'https://news.test/') {
+      if (
+        url === 'https://shop.test/' ||
+        url === 'http://shop.test/' ||
+        url === 'https://news.test/'
+      ) {
         return route.fulfill({ contentType: 'text/html', body: registration });
       }
       if (
