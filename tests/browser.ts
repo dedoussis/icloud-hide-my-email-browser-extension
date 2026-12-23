@@ -12,7 +12,7 @@ export const test = base.extend<{
 }>({
   live: false,
   menuDisplay: undefined,
-  context: async ({ playwright, live, menuDisplay }, use) => {
+  context: async ({ playwright, live, locale, menuDisplay }, use) => {
     const args = ['--enable-unsafe-extension-debugging'];
     // Block external traffic before Chrome starts installing the extension.
     if (!live)
@@ -30,7 +30,7 @@ export const test = base.extend<{
       ignoreDefaultArgs: ['--disable-extensions'],
       args,
       viewport: live ? null : { width: 420, height: 720 },
-      locale: 'en-US',
+      locale,
       timezoneId: 'UTC',
     });
     try {
