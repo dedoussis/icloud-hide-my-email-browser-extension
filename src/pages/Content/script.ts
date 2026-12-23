@@ -300,6 +300,15 @@ export default async function main(): Promise<void> {
           }
         }
         break;
+      case MessageType.ActiveInputElementCheck: {
+        const { activeElement } = document;
+        return Promise.resolve(
+          activeElement instanceof HTMLInputElement &&
+            ['email', 'text'].includes(activeElement.type) &&
+            !activeElement.disabled &&
+            !activeElement.readOnly
+        );
+      }
       default:
         break;
     }

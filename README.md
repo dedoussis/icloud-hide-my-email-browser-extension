@@ -47,6 +47,8 @@ The extension can be configured to
 
 You can enable/disable any of the autofilling mechanisms through the Options page of the extension.
 
+You can also press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> in an email or text field to generate, reserve and fill in an address. To change the shortcut, open `chrome://extensions/shortcuts` in Chrome, or `about:addons` and then Manage Extension Shortcuts in Firefox.
+
 ## Develop
 
 This extension is entirely written in TypeScript. The UI pages of the extension (e.g. Pop-Up and Options) are implemented as React apps and styled with TailwindCSS.

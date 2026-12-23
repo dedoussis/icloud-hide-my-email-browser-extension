@@ -7,6 +7,7 @@ export enum MessageType {
   ReservationRequest,
   ReservationResponse,
   ActiveInputElementWrite,
+  ActiveInputElementCheck,
 }
 
 export type Message<T> = {
