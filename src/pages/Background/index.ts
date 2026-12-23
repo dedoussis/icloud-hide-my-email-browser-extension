@@ -23,6 +23,8 @@ import {
   LOADING_COPY,
   NOTIFICATION_MESSAGE_COPY,
   NOTIFICATION_TITLE_COPY,
+  SHORTCUT_COMMAND,
+  SHORTCUT_NO_FIELD_COPY,
   SIGNED_IN_CTA_COPY,
   SIGNED_OUT_CTA_COPY,
 } from './constants';
@@ -227,19 +229,18 @@ browser.storage.onChanged.addListener((changes, namespace) => {
     .catch(console.debug);
 });
 
-// Upon clicking on the context menu item, we generate an email, reserve it, and emit it back to the content script
-browser.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId !== CONTEXT_MENU_ITEM_ID) {
-    return;
-  }
-
+// Generates an email, reserves it, and emits it back to the content script of the given tab
+const fillActiveInputElement = async (
+  tab?: browser.Tabs.Tab,
+  pageUrl?: string
+) => {
   sendMessageToTab(
     MessageType.ActiveInputElementWrite,
     { text: LOADING_COPY } as ActiveInputElementWriteData,
     tab
   );
 
-  const serializedUrl = info.pageUrl || tab?.url;
+  const serializedUrl = pageUrl || tab?.url;
   const hostname = serializedUrl ? new URL(serializedUrl).hostname : '';
 
   const client = await constructClient();
@@ -276,6 +277,62 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
       } as ActiveInputElementWriteData,
       tab
     );
+  }
+};
+
+browser.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId === CONTEXT_MENU_ITEM_ID) {
+    await fillActiveInputElement(tab, info.pageUrl);
+  }
+});
+
+// ===== Keyboard shortcut =====
+
+const hasFillableActiveInputElement = async (
+  tab?: browser.Tabs.Tab
+): Promise<boolean> => {
+  if (tab?.id === undefined) {
+    return false;
+  }
+
+  try {
+    const isFillable = await browser.tabs.sendMessage(tab.id, {
+      type: MessageType.ActiveInputElementCheck,
+    });
+    return isFillable === true;
+  } catch (e) {
+    // Pages such as the browser's settings have no content script.
+    console.debug(e);
+    return false;
+  }
+};
+
+// Pressing the shortcut repeatedly should not reserve several addresses.
+const tabsBeingFilled = new Set<number | undefined>();
+
+browser.commands.onCommand.addListener(async (command, tab) => {
+  if (command !== SHORTCUT_COMMAND || tabsBeingFilled.has(tab?.id)) {
+    return;
+  }
+
+  tabsBeingFilled.add(tab?.id);
+  try {
+    // Check the field before anything is generated, so that an address is
+    // never reserved without a place to put it.
+    if (await hasFillableActiveInputElement(tab)) {
+      await fillActiveInputElement(tab);
+    } else {
+      await browser.notifications.create({
+        type: 'basic',
+        title: NOTIFICATION_TITLE_COPY,
+        message: SHORTCUT_NO_FIELD_COPY,
+        iconUrl: 'icon-128.png',
+      });
+    }
+  } catch (e) {
+    console.debug(e);
+  } finally {
+    tabsBeingFilled.delete(tab?.id);
   }
 });
 

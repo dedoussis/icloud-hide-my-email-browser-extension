@@ -15,6 +15,12 @@
     }
   ],
   "options_page": "options.html",
+  "commands": {
+    "generate-and-fill": {
+      "suggested_key": { "default": "Alt+Shift+E" },
+      "description": "Generate, reserve and fill in a Hide My Email address"
+    }
+  },
   "declarative_net_request": {
     "rule_resources": [
       {
